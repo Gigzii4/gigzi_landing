@@ -1,8 +1,112 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { getMethod, postMethod } from '../utils/apiService';
-import { ArrowLeft, Calendar, MapPin, Clock, User, X, AlertCircle, CheckCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  Clock,
+  User,
+  X,
+  AlertCircle,
+  CheckCircle2,
+  Phone,
+  IndianRupee,
+  Shield,
+  Sparkles,
+} from 'lucide-react';
+
+const DEFAULT_GIGZI_PHONE = '+917021910311';
+
+const STATUS_STEPS = [
+  { key: 'pending', label: 'Pending' },
+  { key: 'confirmed', label: 'Confirmed' },
+  { key: 'left_for_event', label: 'En Route' },
+  { key: 'on_going', label: 'In Progress' },
+  { key: 'completed', label: 'Completed' },
+];
+
+function normalizePhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.startsWith('91') && digits.length === 12) return `+${digits}`;
+  if (String(phone).startsWith('+')) return String(phone).replace(/\s/g, '');
+  return `+${digits}`;
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatAddress(address) {
+  if (!address) return null;
+  if (typeof address === 'string') return address.trim() || null;
+  if (typeof address === 'object') {
+    return [address.street, address.city, address.state, address.pincode]
+      .filter(Boolean)
+      .join(', ') || null;
+  }
+  return null;
+}
+
+function formatCategory(category) {
+  if (!category) return null;
+  if (typeof category === 'object') return category.name || null;
+  return String(category);
+}
+
+function formatStatus(status) {
+  if (!status) return 'Pending';
+  return String(status).replace(/_/g, ' ');
+}
+
+function statusBadgeClass(status) {
+  switch (String(status || '').toLowerCase()) {
+    case 'completed':
+      return 'bg-emerald-500/20 text-emerald-100 border-emerald-400/30';
+    case 'cancelled':
+      return 'bg-rose-500/20 text-rose-100 border-rose-400/30';
+    case 'confirmed':
+    case 'left_for_event':
+    case 'on_going':
+      return 'bg-sky-500/20 text-sky-100 border-sky-400/30';
+    case 'pending':
+      return 'bg-amber-500/20 text-amber-100 border-amber-400/30';
+    default:
+      return 'bg-white/15 text-white border-white/20';
+  }
+}
+
+function slotLabel(slotNumber) {
+  if (slotNumber === 1) return 'Morning / Afternoon';
+  if (slotNumber === 2) return 'Evening';
+  return null;
+}
+
+function DetailItem({ icon: Icon, label, value }) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-3">
+      <div className="w-10 h-10 rounded-xl bg-[#021d5c]/6 flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-[#021d5c]" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-slate-500 mb-0.5">{label}</p>
+        <p className="text-[15px] font-semibold text-slate-900 leading-snug break-words">{value}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function OrderDetails() {
   const { id } = useParams();
@@ -14,19 +118,32 @@ export default function OrderDetails() {
   const [eligibility, setEligibility] = useState(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancellationReason, setCancellationReason] = useState('');
+  const [supportContact, setSupportContact] = useState(null);
 
   useEffect(() => {
     fetchOrderDetails();
     checkEligibility();
+    fetchSupportContact();
   }, [id, token]);
+
+  const fetchSupportContact = async () => {
+    try {
+      const response = await getMethod('/client/booking/contact-settings');
+      const payload = response?.data ?? (response?.success === false ? null : response);
+      setSupportContact(payload || null);
+    } catch (error) {
+      console.error('Error fetching contact settings:', error);
+      setSupportContact(null);
+    }
+  };
 
   const fetchOrderDetails = async () => {
     if (!token) return;
     try {
       setLoading(true);
       const response = await getMethod(`/client/order/getOrderDetails/${id}`, token);
-      if (response?.success && response?.data) {
-        setOrder(response.data);
+      if (response?.success && (response?.order || response?.data)) {
+        setOrder(response.order || response.data);
       }
     } catch (error) {
       console.error('Error fetching order details:', error);
@@ -62,7 +179,10 @@ export default function OrderDetails() {
       );
 
       if (response?.success) {
-        alert(`Order cancelled successfully. ${response.data?.refund ? `Refund: ${response.data.refund.refundAmount || 'Processing...'}` : ''}`);
+        const refundNote = response.data?.refund?.refundAmount
+          ? ` Refund: ₹${response.data.refund.refundAmount}`
+          : '';
+        alert(`Order cancelled successfully.${refundNote}`);
         setShowCancelModal(false);
         setCancellationReason('');
         fetchOrderDetails();
@@ -78,26 +198,40 @@ export default function OrderDetails() {
     }
   };
 
-  const getStatusColor = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-        return 'bg-green-100 text-green-700';
-      case 'pending':
-      case 'confirmed':
-        return 'bg-yellow-100 text-yellow-700';
-      case 'cancelled':
-        return 'bg-red-100 text-red-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  };
+  const artistName = useMemo(() => {
+    if (!order) return 'Artist';
+    return (
+      order.artistName ||
+      order.artist?.name ||
+      order.artistId?.artistProfile?.name ||
+      order.artistId?.name ||
+      'Artist'
+    );
+  }, [order]);
+
+  const artistInitial = artistName.charAt(0).toUpperCase();
+  const eventDate = order?.eventDate || order?.slotId?.Date;
+  const addressText = formatAddress(order?.eventLocation || order?.address);
+  const categoryName = formatCategory(order?.eventCategory);
+  const amount = order?.amount ?? order?.totalAmount;
+  const gigziPhone = normalizePhone(supportContact?.supportPhone) || DEFAULT_GIGZI_PHONE;
+  const canCancel =
+    eligibility?.allowed &&
+    order?.status !== 'cancelled' &&
+    order?.status !== 'completed';
+
+  const statusIndex = useMemo(() => {
+    if (!order?.status || order.status === 'cancelled') return -1;
+    const idx = STATUS_STEPS.findIndex((s) => s.key === order.status);
+    return idx === -1 ? 0 : idx;
+  }, [order?.status]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#4D55CC]"></div>
-          <p className="text-gray-500 mt-4">Loading order details...</p>
+          <div className="inline-block h-11 w-11 rounded-full border-2 border-[#021d5c]/20 border-t-[#021d5c] animate-spin" />
+          <p className="text-slate-500 mt-4 text-sm">Loading your booking…</p>
         </div>
       </div>
     );
@@ -105,13 +239,19 @@ export default function OrderDetails() {
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Order not found</h3>
+      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center px-4">
+        <div className="text-center max-w-sm">
+          <div className="w-16 h-16 rounded-2xl bg-slate-200/80 flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-8 h-8 text-slate-500" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-900 mb-2">Order not found</h3>
+          <p className="text-slate-500 text-sm mb-6">
+            This booking may have been removed or you don’t have access.
+          </p>
           <button
+            type="button"
             onClick={() => navigate('/orders')}
-            className="bg-[#4D55CC] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
+            className="bg-[#021d5c] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
           >
             Back to Orders
           </button>
@@ -120,192 +260,356 @@ export default function OrderDetails() {
     );
   }
 
-  const canCancel = eligibility?.allowed && order.status !== 'cancelled' && order.status !== 'completed';
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] text-white pb-8">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          <Link to="/orders" className="inline-flex items-center text-white/80 hover:text-white mb-6">
-            <ArrowLeft className="w-5 h-5 mr-2" />
-            Back to Orders
-          </Link>
-          <h1 className="text-3xl font-bold mb-2">Order Details</h1>
-          <p className="text-white/80">Order ID: {order._id?.slice(-8)}</p>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                {order.artistName || order.artist?.name || 'Artist Booking'}
-              </h2>
-              <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(order.status)}`}>
-                {order.status || 'Pending'}
-              </span>
-            </div>
-            {canCancel && (
-              <button
-                onClick={() => setShowCancelModal(true)}
-                className="bg-red-50 hover:bg-red-100 text-red-600 px-6 py-2 rounded-full font-semibold flex items-center"
-              >
-                <X className="w-5 h-5 mr-2" />
-                Cancel Order
-              </button>
-            )}
+    <div className="min-h-screen bg-[#F4F6FB]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] text-white">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 15% 20%, rgba(255,255,255,0.16), transparent 42%), radial-gradient(circle at 90% 10%, rgba(110,231,183,0.12), transparent 35%)',
+          }}
+        />
+        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pb-12">
+          <div className="flex items-center justify-between gap-3 mb-8">
+            <Link
+              to="/orders"
+              className="inline-flex items-center text-white/80 hover:text-white text-sm font-medium"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Orders
+            </Link>
+            <a
+              href={`tel:${gigziPhone}`}
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-2 text-sm font-semibold shadow-lg shadow-emerald-900/20 transition"
+            >
+              <Phone className="w-4 h-4" />
+              Call Gigzi
+            </a>
           </div>
 
-          {eligibility && !eligibility.allowed && order.status !== 'cancelled' && order.status !== 'completed' && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
-              <div className="flex items-start">
-                <AlertCircle className="w-5 h-5 text-yellow-600 mr-3 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-yellow-900 mb-1">Cancellation Not Available</p>
-                  <p className="text-yellow-700 text-sm">{eligibility.message}</p>
-                </div>
+          <div className="flex items-start gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl font-bold shrink-0 backdrop-blur">
+              {artistInitial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-white/65 text-xs font-medium tracking-wide uppercase mb-1">
+                Booking with
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight truncate">
+                {artistName}
+              </h1>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold capitalize ${statusBadgeClass(
+                    order.status
+                  )}`}
+                >
+                  {formatStatus(order.status)}
+                </span>
+                <span className="text-white/60 text-xs font-mono">
+                  #{String(order._id).slice(-8).toUpperCase()}
+                </span>
               </div>
             </div>
-          )}
+          </div>
 
-          {eligibility && eligibility.allowed && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-              <div className="flex items-start">
-                <CheckCircle className="w-5 h-5 text-blue-600 mr-3 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-blue-900 mb-1">Cancellation Available</p>
-                  <p className="text-blue-700 text-sm">
+          {amount != null && (
+            <div className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur">
+              <IndianRupee className="w-4 h-4 text-emerald-200" />
+              <div>
+                <p className="text-[11px] text-white/60 leading-none mb-1">Amount paid</p>
+                <p className="text-xl font-bold leading-none">
+                  ₹{Number(amount).toLocaleString('en-IN')}
+                </p>
+              </div>
+              {order.paymentStatus && (
+                <span
+                  className={`ml-3 text-xs font-semibold capitalize ${
+                    order.paymentStatus === 'paid' ? 'text-emerald-200' : 'text-amber-200'
+                  }`}
+                >
+                  {order.paymentStatus}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-5 pb-14 space-y-4 relative z-10">
+        {/* Status tracker */}
+        {order.status !== 'cancelled' && (
+          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 sm:p-6">
+            <div className="flex items-center gap-2 mb-5">
+              <Sparkles className="w-4 h-4 text-[#021d5c]" />
+              <h2 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
+                Order progress
+              </h2>
+            </div>
+            <div className="flex items-center justify-between gap-1">
+              {STATUS_STEPS.map((step, index) => {
+                const done = statusIndex > index;
+                const active = statusIndex === index;
+                return (
+                  <div key={step.key} className="flex-1 flex flex-col items-center min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition ${
+                        done
+                          ? 'bg-emerald-500 border-emerald-500 text-white'
+                          : active
+                            ? 'bg-[#021d5c] border-[#021d5c] text-white'
+                            : 'bg-slate-50 border-slate-200 text-slate-400'
+                      }`}
+                    >
+                      {done ? <CheckCircle2 className="w-4 h-4" /> : index + 1}
+                    </div>
+                    <p
+                      className={`mt-2 text-[10px] sm:text-xs text-center font-medium leading-tight ${
+                        active || done ? 'text-slate-800' : 'text-slate-400'
+                      }`}
+                    >
+                      {step.label}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Event + payment */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
+              Event details
+            </h2>
+            <DetailItem icon={User} label="Artist" value={artistName} />
+            <DetailItem icon={Sparkles} label="Category" value={categoryName} />
+            <DetailItem icon={Calendar} label="Date" value={formatDate(eventDate)} />
+            <DetailItem
+              icon={Clock}
+              label="Time"
+              value={
+                order.eventTime ||
+                slotLabel(order.slotId?.slotNumber) ||
+                null
+              }
+            />
+            {order.durationHours != null && order.durationHours !== '' && (
+              <DetailItem
+                icon={Clock}
+                label="Duration"
+                value={`${order.durationHours} ${Number(order.durationHours) === 1 ? 'hour' : 'hours'}`}
+              />
+            )}
+            <DetailItem icon={MapPin} label="Address" value={addressText} />
+          </div>
+
+          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
+              Payment
+            </h2>
+            <DetailItem
+              icon={IndianRupee}
+              label="Total amount"
+              value={
+                amount != null
+                  ? `₹${Number(amount).toLocaleString('en-IN')}`
+                  : null
+              }
+            />
+            {order.tip > 0 && (
+              <DetailItem
+                icon={IndianRupee}
+                label="Tip to artist"
+                value={`₹${Number(order.tip).toLocaleString('en-IN')}`}
+              />
+            )}
+            <DetailItem
+              icon={CheckCircle2}
+              label="Payment status"
+              value={order.paymentStatus ? formatStatus(order.paymentStatus) : null}
+            />
+            {order.razorpayOrderId && (
+              <DetailItem
+                icon={Shield}
+                label="Transaction"
+                value={`…${String(order.razorpayOrderId).slice(-12)}`}
+              />
+            )}
+            {order.createdAt && (
+              <DetailItem
+                icon={Calendar}
+                label="Booked on"
+                value={formatDate(order.createdAt)}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Cancellation notice */}
+        {order.status === 'cancelled' && (
+          <div className="rounded-3xl border border-rose-100 bg-rose-50 p-5">
+            <div className="flex gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-rose-900">This order was cancelled</p>
+                {order.cancellationReason && (
+                  <p className="text-sm text-rose-700 mt-1">
+                    Reason: {order.cancellationReason}
+                  </p>
+                )}
+                {order.cancelledAt && (
+                  <p className="text-xs text-rose-600 mt-1">
+                    {new Date(order.cancelledAt).toLocaleString('en-IN')}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {eligibility &&
+          order.status !== 'cancelled' &&
+          order.status !== 'completed' && (
+            <div
+              className={`rounded-3xl border p-5 ${
+                eligibility.allowed
+                  ? 'border-sky-100 bg-sky-50'
+                  : 'border-amber-100 bg-amber-50'
+              }`}
+            >
+              <div className="flex gap-3">
+                {eligibility.allowed ? (
+                  <CheckCircle2 className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                )}
+                <div className="flex-1">
+                  <p
+                    className={`font-semibold ${
+                      eligibility.allowed ? 'text-sky-900' : 'text-amber-900'
+                    }`}
+                  >
+                    {eligibility.allowed
+                      ? 'Cancellation available'
+                      : 'Cancellation not available'}
+                  </p>
+                  <p
+                    className={`text-sm mt-1 ${
+                      eligibility.allowed ? 'text-sky-700' : 'text-amber-700'
+                    }`}
+                  >
                     {eligibility.message}
-                    {eligibility.refundPercentage && (
-                      <span className="font-semibold"> Refund: {eligibility.refundPercentage}%</span>
-                    )}
+                    {eligibility.allowed && eligibility.refundPercentage != null
+                      ? ` Refund: ${eligibility.refundPercentage}%.`
+                      : ''}
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h3 className="text-sm font-semibold text-gray-500 mb-2">Event Details</h3>
-              <div className="space-y-3">
-                {order.eventCategory && (
-                  <div>
-                    <p className="text-xs text-gray-500">Event Type</p>
-                    <p className="text-gray-900 font-semibold">
-                      {typeof order.eventCategory === 'object' 
-                        ? order.eventCategory.name || order.eventCategory 
-                        : order.eventCategory}
-                    </p>
-                  </div>
-                )}
-                {order.eventDate && (
-                  <div className="flex items-center text-gray-600">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    <span>{new Date(order.eventDate).toLocaleDateString()}</span>
-                    {order.slotId?.slotNumber && <span className="ml-2">(Slot {order.slotId.slotNumber})</span>}
-                  </div>
-                )}
-                {order.eventLocation && (
-                  <div className="flex items-center text-gray-600">
-                    <MapPin className="w-4 h-4 mr-2" />
-                    <span>{order.eventLocation}</span>
-                  </div>
-                )}
+        {/* Gigzi help */}
+        <div className="rounded-3xl bg-gradient-to-br from-[#021d5c] to-[#06328c] text-white p-5 sm:p-6 shadow-md">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex items-start gap-3 flex-1">
+              <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
+                <Shield className="w-5 h-5 text-emerald-300" />
               </div>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-gray-500 mb-2">Payment Details</h3>
-              <div className="space-y-3">
-                {order.totalAmount && (
-                  <div>
-                    <p className="text-xs text-gray-500">Total Amount</p>
-                    <p className="text-gray-900 font-bold text-xl">₹{order.totalAmount}</p>
-                  </div>
-                )}
-                {order.paymentStatus && (
-                  <div>
-                    <p className="text-xs text-gray-500">Payment Status</p>
-                    <p className={`font-semibold ${
-                      order.paymentStatus === 'paid' ? 'text-green-600' : 'text-yellow-600'
-                    }`}>
-                      {order.paymentStatus}
-                    </p>
-                  </div>
-                )}
-                {order.refundPercentage !== undefined && order.refundPercentage > 0 && (
-                  <div>
-                    <p className="text-xs text-gray-500">Refund Percentage</p>
-                    <p className="text-gray-900 font-semibold">{order.refundPercentage}%</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {order.cancellationReason && (
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <h3 className="text-sm font-semibold text-gray-500 mb-2">Cancellation Details</h3>
-              <p className="text-gray-600 text-sm mb-1">
-                <strong>Reason:</strong> {order.cancellationReason}
-              </p>
-              {order.cancelledAt && (
-                <p className="text-gray-500 text-xs">
-                  Cancelled on: {new Date(order.cancelledAt).toLocaleString()}
+              <div>
+                <p className="font-bold text-lg">
+                  {supportContact?.supportName || 'Gigzi Support'}
                 </p>
-              )}
+                <p className="text-white/70 text-sm mt-1">
+                  {supportContact?.supportNote ||
+                    'Need help with this booking? Call Gigzi — artist numbers stay private.'}
+                </p>
+                <p className="text-white/50 text-xs mt-2 font-mono">{gigziPhone}</p>
+              </div>
             </div>
+            <a
+              href={`tel:${gigziPhone}`}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-3 font-semibold shrink-0 transition"
+            >
+              <Phone className="w-4 h-4" />
+              Call Gigzi
+            </a>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+          <Link
+            to="/orders"
+            className="flex-1 text-center rounded-2xl border border-slate-200 bg-white px-5 py-3.5 font-semibold text-slate-700 hover:bg-slate-50 transition"
+          >
+            All orders
+          </Link>
+          {canCancel && (
+            <button
+              type="button"
+              onClick={() => setShowCancelModal(true)}
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white px-5 py-3.5 font-semibold transition"
+            >
+              <X className="w-4 h-4" />
+              Cancel booking
+            </button>
           )}
         </div>
       </div>
 
-      {/* Cancel Modal */}
+      {/* Cancel modal */}
       {showCancelModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Cancel Order</h2>
-            
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <h2 className="text-xl font-bold text-slate-900 mb-1">Cancel booking?</h2>
+            <p className="text-sm text-slate-500 mb-4">
+              This can’t be undone. Refunds follow Gigzi’s cancellation policy.
+            </p>
+
             {eligibility && (
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
-                <p className="text-sm text-blue-900">
+              <div className="bg-sky-50 border border-sky-100 rounded-2xl p-4 mb-4">
+                <p className="text-sm text-sky-900">
                   <strong>Refund:</strong> {eligibility.refundPercentage || 0}% will be processed.
                 </p>
-                <p className="text-xs text-blue-700 mt-1">{eligibility.message}</p>
+                {eligibility.message && (
+                  <p className="text-xs text-sky-700 mt-1">{eligibility.message}</p>
+                )}
               </div>
             )}
 
-            <div className="mb-4">
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Reason for Cancellation *
-              </label>
-              <textarea
-                value={cancellationReason}
-                onChange={(e) => setCancellationReason(e.target.value)}
-                placeholder="Please provide a reason for cancellation..."
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC] min-h-[100px]"
-                required
-              />
-            </div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Reason for cancellation
+            </label>
+            <textarea
+              value={cancellationReason}
+              onChange={(e) => setCancellationReason(e.target.value)}
+              placeholder="Tell us why you’re cancelling…"
+              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#021d5c]/30 min-h-[110px] text-slate-900"
+            />
 
-            <div className="flex gap-4">
+            <div className="flex gap-3 mt-5">
               <button
+                type="button"
                 onClick={() => {
                   setShowCancelModal(false);
                   setCancellationReason('');
                 }}
-                className="flex-1 px-6 py-3 border border-gray-300 rounded-xl font-semibold text-gray-700 hover:bg-gray-50"
+                className="flex-1 px-5 py-3 rounded-2xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50"
                 disabled={cancelling}
               >
-                Cancel
+                Keep booking
               </button>
               <button
+                type="button"
                 onClick={handleCancel}
                 disabled={cancelling || !cancellationReason.trim()}
-                className="flex-1 bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 bg-rose-600 text-white py-3 rounded-2xl font-semibold hover:bg-rose-500 disabled:opacity-50"
               >
-                {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
+                {cancelling ? 'Cancelling…' : 'Confirm cancel'}
               </button>
             </div>
           </div>
@@ -314,4 +618,3 @@ export default function OrderDetails() {
     </div>
   );
 }
-

@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
-import { getMethod } from '../../utils/apiService';
+import { getMethod, putMethod } from '../../utils/apiService';
 import { Package, Calendar, DollarSign, TrendingUp, ArrowRight } from 'lucide-react';
+
+const STATUS_OPTIONS = ['pending', 'confirmed', 'left_for_event', 'on_going', 'completed', 'cancelled'];
 
 export default function ArtistDashboard() {
   const { token } = useAuthStore();
@@ -15,34 +17,62 @@ export default function ArtistDashboard() {
     totalEarnings: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
+
+  const computeStats = (ordersList) => ({
+    totalOrders: ordersList.length,
+    pendingOrders: ordersList.filter((o) => o.status === 'pending').length,
+    completedOrders: ordersList.filter((o) => o.status === 'completed').length,
+    totalEarnings: ordersList
+      .filter((o) => o.status === 'completed')
+      .reduce((sum, o) => sum + (o.amount || 0), 0),
+  });
+
+  const fetchData = useCallback(async () => {
+    if (!token) return;
+    try {
+      setLoading(true);
+      const response = await getMethod('/artist/order/getMyOrders', token);
+      if (response?.success && response?.data) {
+        const ordersList = Array.isArray(response.data) ? response.data : [];
+        setOrders(ordersList);
+        setStats(computeStats(ordersList));
+      }
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (!token) return;
-      try {
-        setLoading(true);
-        const response = await getMethod('/artist/order/getMyOrders', token);
-        if (response?.success && response?.data) {
-          const ordersList = Array.isArray(response.data) ? response.data : [];
-          setOrders(ordersList);
-          
-          setStats({
-            totalOrders: ordersList.length,
-            pendingOrders: ordersList.filter((o) => o.status === 'pending').length,
-            completedOrders: ordersList.filter((o) => o.status === 'completed').length,
-            totalEarnings: ordersList
-              .filter((o) => o.status === 'completed')
-              .reduce((sum, o) => sum + (o.totalAmount || 0), 0),
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching orders:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchData();
-  }, [token]);
+  }, [fetchData]);
+
+  const handleStatusChange = async (orderId, newStatus) => {
+    try {
+      setUpdatingId(orderId);
+      const response = await putMethod(`/artist/order/updateOrderStatus/${orderId}`, { status: newStatus }, token);
+      if (response?.error) {
+        alert(response.error);
+        return;
+      }
+      if (response?.success === false) {
+        alert(response?.error || response?.message || 'Failed to update status');
+        return;
+      }
+      setOrders((prev) => {
+        const updated = prev.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o));
+        setStats(computeStats(updated));
+        return updated;
+      });
+    } catch (error) {
+      console.error('Error updating order status:', error);
+      alert('Failed to update status');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -135,24 +165,34 @@ export default function ArtistDashboard() {
                 key={order._id}
                 className="border-b pb-4 last:border-0"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <p className="font-semibold text-gray-900">{order.userName || 'Customer'}</p>
+                    <p className="font-semibold text-gray-900">{order.userId?.name || order.userName || 'Customer'}</p>
                     <p className="text-sm text-gray-600">
                       {typeof order.eventCategory === 'object' 
-                        ? order.eventCategory.name || JSON.stringify(order.eventCategory)
+                        ? order.eventCategory?.name || 'General'
                         : order.eventCategory || 'General'}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-gray-900">₹{order.totalAmount || 0}</p>
-                    <p className={`text-xs px-2 py-1 rounded-full inline-block ${
-                      order.status === 'completed' ? 'bg-green-100 text-green-700' :
-                      order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-gray-100 text-gray-700'
-                    }`}>
-                      {order.status}
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <p className="font-bold text-gray-900">₹{order.amount || 0}</p>
+                    <select
+                      value={order.status || 'pending'}
+                      onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                      disabled={updatingId === order._id || order.status === 'cancelled'}
+                      className={`text-xs px-2 py-1 rounded-full border-0 font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-70 ${
+                        order.status === 'completed' ? 'bg-green-100 text-green-700' :
+                        order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                        order.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}
+                    >
+                      {STATUS_OPTIONS.map((status) => (
+                        <option key={status} value={status}>
+                          {status.replace(/_/g, ' ')}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </div>

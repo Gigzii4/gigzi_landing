@@ -1,15 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { getMethod, putMethod } from '../utils/apiService';
 import { formatMobile, getInitials } from '../utils/authApi';
 import { ArrowLeft, User, Mail, MapPin, MessageCircle, Camera } from 'lucide-react';
 
+const CLOUDINARY_CLOUD_NAME = 'dkonh16z8';
+const CLOUDINARY_UPLOAD_PRESET = 'ARTIST_DOCS';
+
+function resolveProfilePhoto(data) {
+  if (!data || typeof data !== 'object') return null;
+  return (
+    data.profilePicture ||
+    data.profilePhoto ||
+    data.profilePic ||
+    data.artistProfile?.profilePhoto ||
+    data.adharfront ||
+    null
+  );
+}
+
+async function uploadProfileImage(file) {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  form.append('cloud_name', CLOUDINARY_CLOUD_NAME);
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    { method: 'POST', body: form }
+  );
+  const json = await res.json();
+  if (!res.ok || !json.secure_url) {
+    throw new Error(json?.error?.message || 'Image upload failed');
+  }
+  return json.secure_url;
+}
+
 export default function Profile() {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
   const { token, username, city, setUsername, setCity } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
   const [imageError, setImageError] = useState(false);
   const [formData, setFormData] = useState({
@@ -41,8 +74,7 @@ export default function Profile() {
           city: data.city || city || '',
           address: data.address || '',
         });
-        const pic =
-          data.profilePic || data.adharfront || data.artistProfile?.profilePhoto || null;
+        const pic = resolveProfilePhoto(data);
         if (pic) {
           setProfileImage(pic);
           setImageError(false);
@@ -52,6 +84,44 @@ export default function Profile() {
       console.error('Error fetching profile:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePickPhoto = () => {
+    if (!token) {
+      alert('Please log in to update your photo');
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const handlePhotoSelected = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      setUploadingPhoto(true);
+      const url = await uploadProfileImage(file);
+      const response = await putMethod('/client/profile', { profilePicture: url }, token);
+      if (response?.error) {
+        throw new Error(response.error);
+      }
+      if (response?.success || response?.data) {
+        const saved =
+          response?.data?.profilePicture ||
+          response?.data?.data?.profilePicture ||
+          url;
+        setProfileImage(saved);
+        setImageError(false);
+      } else {
+        alert(response?.message || 'Failed to update photo');
+      }
+    } catch (error) {
+      console.error('Photo upload error:', error);
+      alert(error?.message || 'Failed to upload photo');
+    } finally {
+      setUploadingPhoto(false);
     }
   };
 
@@ -74,7 +144,7 @@ export default function Profile() {
         token
       );
 
-      if (response?.success || response?.data?.success || response?.data) {
+      if (response?.success || response?.data) {
         setUsername(formData.name.trim());
         if (formData.city) setCity(formData.city.trim());
         alert('Profile updated');
@@ -114,7 +184,6 @@ export default function Profile() {
       </div>
 
       <div className="max-w-lg mx-auto px-5 -mt-12">
-        {/* Avatar card */}
         <div className="bg-white rounded-3xl pt-5 pb-6 px-5 text-center border border-[#EEF0F6] shadow-lg shadow-[#021d5c]/8">
           <div className="relative inline-block mb-3">
             {!imageError && profileImage ? (
@@ -133,14 +202,30 @@ export default function Profile() {
             )}
             <button
               type="button"
-              onClick={() => alert('Profile photo upload will be available soon.')}
-              className="absolute bottom-0 right-0 bg-white rounded-full p-2 border border-[#EEF0F6] shadow-sm"
+              onClick={handlePickPhoto}
+              disabled={uploadingPhoto}
+              className="absolute bottom-0 right-0 bg-white rounded-full p-2 border border-[#EEF0F6] shadow-sm disabled:opacity-60"
+              aria-label="Update profile photo"
             >
-              <Camera className="w-4 h-4 text-[#021d5c]" />
+              {uploadingPhoto ? (
+                <span className="block w-4 h-4 rounded-full border-2 border-[#021d5c]/30 border-t-[#021d5c] animate-spin" />
+              ) : (
+                <Camera className="w-4 h-4 text-[#021d5c]" />
+              )}
             </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoSelected}
+            />
           </div>
           <p className="text-gray-900 text-lg font-bold">
             {formData.name || username || 'Your profile'}
+          </p>
+          <p className="text-gray-400 text-xs mt-1">
+            {uploadingPhoto ? 'Uploading photo…' : 'Tap the camera to update your photo'}
           </p>
           {formData.mobile ? (
             <div className="flex items-center justify-center mt-1.5 text-gray-500 text-sm">

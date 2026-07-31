@@ -5,14 +5,11 @@ import { getMethod } from '../utils/apiService';
 import { formatMobile, getInitials } from '../utils/authApi';
 import {
   Package,
-  Heart,
   Settings,
   MapPin,
   LogOut,
   Edit,
-  ShoppingCart,
   Bell,
-  History,
   Tag,
   HelpCircle,
   Info,
@@ -78,9 +75,9 @@ export default function Account() {
 
   const quickActions = [
     { icon: Package, label: 'My Orders', path: '/orders', count: userStats.totalOrders },
-    { icon: ShoppingCart, label: 'Cart', path: '/cart', count: userStats.cartItems },
-    { icon: Heart, label: 'Wishlist', path: '/wishlist', count: userStats.wishlistItems },
     { icon: MapPin, label: 'Addresses', path: '/account/addresses' },
+    { icon: Tag, label: 'Coupons', path: '/coupons' },
+    { icon: HelpCircle, label: 'Support', path: '/support' },
   ];
 
   const menuSections = [
@@ -89,7 +86,6 @@ export default function Account() {
       items: [
         { icon: Edit, label: 'Edit Profile', path: '/account/edit', hint: 'Name, city & address' },
         { icon: Bell, label: 'Notifications', path: '/notifications', hint: 'Order updates & alerts' },
-        { icon: History, label: 'Recently Viewed', path: '/recently-viewed', hint: "Artists you've browsed" },
         { icon: Tag, label: 'Coupons & Discounts', path: '/coupons', hint: 'Save on bookings' },
       ],
     },

@@ -149,7 +149,14 @@ export default function ArtistProfile() {
       alert('Please select a slot');
       return;
     }
-    navigate(`/booking/${id}?slotId=${selectedSlot._id}`);
+    const cat =
+      artist?.eventcategories?.[0]?._id ||
+      artist?.eventcategories?.[0] ||
+      artist?.artistProfile?.eventcategories?.[0] ||
+      '';
+    const qs = new URLSearchParams({ slotId: selectedSlot._id });
+    if (cat) qs.set('category', String(cat));
+    navigate(`/booking/${id}?${qs.toString()}`);
   };
 
   if (loading) {

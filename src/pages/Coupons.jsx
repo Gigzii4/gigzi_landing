@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { getMethod, postMethod } from '../utils/apiService';
+import { getMethod } from '../utils/apiService';
 import { ArrowLeft, Tag, Copy, Check } from 'lucide-react';
 
+export const SELECTED_COUPON_KEY = 'gigzi_selected_coupon';
+
 export default function Coupons() {
+  const navigate = useNavigate();
   const { token } = useAuthStore();
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,18 +38,10 @@ export default function Coupons() {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const handleApply = async (couponId) => {
-    try {
-      const response = await postMethod('/client/coupons/apply', { couponId }, token);
-      if (response?.success) {
-        alert('Coupon applied successfully!');
-      } else {
-        alert(response?.message || 'Failed to apply coupon');
-      }
-    } catch (error) {
-      console.error('Error applying coupon:', error);
-      alert('Failed to apply coupon');
-    }
+  const handleApply = (coupon) => {
+    localStorage.setItem(SELECTED_COUPON_KEY, coupon.code);
+    alert(`"${coupon.code}" will be applied automatically on your next booking.`);
+    navigate(-1);
   };
 
   return (
@@ -114,10 +109,10 @@ export default function Coupons() {
                       )}
                     </button>
                     <button
-                      onClick={() => handleApply(coupon._id)}
+                      onClick={() => handleApply(coupon)}
                       className="flex-1 bg-white text-[#4D55CC] px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/90"
                     >
-                      Apply
+                      Use for booking
                     </button>
                   </div>
                 </div>

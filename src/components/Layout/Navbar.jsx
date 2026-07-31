@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useState } from 'react';
-import { Menu, X, User, LogOut, ShoppingCart, Heart, Package } from 'lucide-react';
+import { Menu, X, User, LogOut, Package } from 'lucide-react';
 
 export default function Navbar() {
   const { token, username, role, logout } = useAuthStore();
@@ -28,21 +28,11 @@ export default function Navbar() {
             <Link to="/" className="text-gray-700 hover:text-[#4D55CC] font-medium">
               Home
             </Link>
-            <Link to="/shop" className="text-gray-700 hover:text-[#4D55CC] font-medium">
-              Shop
-            </Link>
             {token ? (
               <>
-                <Link to="/orders" className="text-gray-700 hover:text-[#4D55CC] font-medium">
+                <Link to="/orders" className="text-gray-700 hover:text-[#4D55CC] font-medium flex items-center">
+                  <Package className="w-5 h-5 mr-1" />
                   Orders
-                </Link>
-                <Link to="/cart" className="text-gray-700 hover:text-[#4D55CC] font-medium flex items-center">
-                  <ShoppingCart className="w-5 h-5 mr-1" />
-                  Cart
-                </Link>
-                <Link to="/wishlist" className="text-gray-700 hover:text-[#4D55CC] font-medium flex items-center">
-                  <Heart className="w-5 h-5 mr-1" />
-                  Wishlist
                 </Link>
                 {role === 'artist' ? (
                   <Link to="/artist/dashboard" className="text-gray-700 hover:text-[#4D55CC] font-medium">
@@ -91,19 +81,10 @@ export default function Navbar() {
             <Link to="/" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
               Home
             </Link>
-            <Link to="/shop" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
-              Shop
-            </Link>
             {token ? (
               <>
                 <Link to="/orders" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
                   Orders
-                </Link>
-                <Link to="/cart" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
-                  Cart
-                </Link>
-                <Link to="/wishlist" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
-                  Wishlist
                 </Link>
                 {role === 'artist' && (
                   <Link to="/artist/dashboard" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
@@ -139,4 +120,3 @@ export default function Navbar() {
     </nav>
   );
 }
-

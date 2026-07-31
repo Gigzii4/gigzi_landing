@@ -10,12 +10,9 @@ import ArtistLogin from "./pages/ArtistLogin";
 import ArtistSignup from "./pages/ArtistSignup";
 import LinkMobile from "./pages/LinkMobile";
 import Home from "./pages/Home";
-import Shop from "./pages/Shop";
 import Account from "./pages/Account";
 import Orders from "./pages/Orders";
 import OrderDetails from "./pages/OrderDetails";
-import Cart from "./pages/Cart";
-import Wishlist from "./pages/Wishlist";
 import Search from "./pages/Search";
 import ArtistProfile from "./pages/ArtistProfile";
 import PreBooking from "./pages/PreBooking";
@@ -31,12 +28,12 @@ import Coupons from "./pages/Coupons";
 import Support from "./pages/Support";
 import About from "./pages/About";
 import Terms from "./pages/Terms";
-import RecentlyViewed from "./pages/RecentlyViewed";
 import { useAuthStore } from "./store/authStore";
 import Pay from "./components/Pay";
 import Success from "./components/Success";
 import Privacy from "./components/Privacy";
 import TrackOrder from "./pages/TrackOrder";
+import PaymentFailed from "./pages/PaymentFailed";
 import BirthdayComebackPlan from "./components/Yash";
 import BirthdaySurprise from "./components/Yash";
 import Birthday3D from "./components/Yash";
@@ -72,6 +69,7 @@ function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/pay" element={<Pay />} />
         <Route path="/success" element={<Success />} />
+        <Route path="/failed" element={<PaymentFailed />} />
         <Route path="/track/:id" element={<TrackOrder />} />
         <Route path="/track/:id/:token" element={<TrackOrder />} />
         <Route path="/artist/login" element={<ArtistLogin />} />
@@ -90,17 +88,12 @@ function App() {
           }
         />
         
-        <Route
-          path="/shop"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Shop />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
-        
+        {/* Shop / cart / wishlist hidden until checkout is ready */}
+        <Route path="/shop" element={<Navigate to="/home" replace />} />
+        <Route path="/cart" element={<Navigate to="/home" replace />} />
+        <Route path="/wishlist" element={<Navigate to="/home" replace />} />
+        <Route path="/recently-viewed" element={<Navigate to="/home" replace />} />
+
         <Route
           path="/account"
           element={
@@ -129,28 +122,6 @@ function App() {
             <ProtectedRoute>
               <AppLayout>
                 <OrderDetails />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
-        
-        <Route
-          path="/cart"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Cart />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
-        
-        <Route
-          path="/wishlist"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Wishlist />
               </AppLayout>
             </ProtectedRoute>
           }
@@ -332,16 +303,7 @@ function App() {
           }
         />
         
-        <Route
-          path="/recently-viewed"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <RecentlyViewed />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+        {/* Duplicate recently-viewed route removed — redirects to /home above */}
         
         <Route 
           path="*" 

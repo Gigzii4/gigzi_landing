@@ -185,9 +185,11 @@ export default function Home() {
         String(p.artistId) === String(artist._id || artist.id)
     );
     return (
+      artist.artistProfile?.profilePhoto ||
+      artist.profilePhoto ||
+      artist.profilePicture ||
       artist.adharfront ||
       artist.profilePic ||
-      artist.artistProfile?.profilePhoto ||
       fromPortfolio?.url ||
       null
     );
@@ -302,8 +304,8 @@ export default function Home() {
           {[
             { label: 'Book artist', icon: Sparkles, path: '/search', tone: 'from-[#021d5c] to-[#4D55CC]' },
             { label: 'My orders', icon: Package, path: '/orders', tone: 'from-[#0f766e] to-[#14b8a6]' },
-            { label: 'Wishlist', icon: Heart, path: '/wishlist', tone: 'from-[#be123c] to-[#fb7185]' },
-            { label: 'Browse shop', icon: Calendar, path: '/shop', tone: 'from-[#b45309] to-[#f59e0b]' },
+            { label: 'Support', icon: Heart, path: '/support', tone: 'from-[#0e7490] to-[#22d3ee]' },
+            { label: 'Account', icon: Calendar, path: '/account', tone: 'from-[#1e3a8a] to-[#6366f1]' },
           ].map((action) => (
             <button
               key={action.label}

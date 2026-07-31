@@ -1,25 +1,19 @@
-import React, { useEffect } from "react";
-import axios from "axios";
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import { useAuthStore } from '../store/authStore';
 
 function Pay() {
-  const id = new URLSearchParams(window.location.search).get("orderId");
-  const api =
-    import.meta.env.VITE_BACKEND_URL ||
-    import.meta.env.VITE_API_URL ||
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://gigzi-gigzi.vercel.app";
+  const id = new URLSearchParams(window.location.search).get('orderId');
+  const token = useAuthStore((s) => s.token);
+  const [message, setMessage] = useState('Loading payment…');
 
-  // Env design (NO PROD flag required):
-  // - If you provide a single key, we use it.
-  // - If you provide both LIVE and TEST, we prefer LIVE by default.
-  //
-  // Supported env var names (prefer *_ID for clarity):
-  // - VITE_RAZORPAY_KEY_ID (single key to use)
-  // - VITE_RAZORPAY_KEY_ID_LIVE / VITE_RAZORPAY_KEY_ID_TEST
-  // - VITE_RAZORPAY_KEY (legacy single key)
-  // - VITE_RAZORPAY_KEY_LIVE / VITE_RAZORPAY_KEY_TEST (legacy)
-  
-  const razorpayKey =
+  const api =
+    import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_BACKEND_URL ||
+    import.meta.env.VITE_API_BASE_URL ||
+    'https://gigzi-gigzi.vercel.app';
+
+  const razorpayKeyEnv =
     import.meta.env.VITE_RAZORPAY_KEY_ID ||
     import.meta.env.VITE_RAZORPAY_KEY_ID_LIVE ||
     import.meta.env.VITE_RAZORPAY_KEY_LIVE ||
@@ -34,10 +28,15 @@ function Pay() {
   };
 
   useEffect(() => {
+    if (!id) {
+      setMessage('Missing order ID');
+      return;
+    }
+
+    let cancelled = false;
+
     async function startPayment() {
       try {
-        // Prefer the key id from backend (prevents test/live mismatch with order_id).
-        // Fallback to env if backend endpoint isn't available.
         let keyFromServer = null;
         try {
           const keyRes = await axios.get(`${api}/client/order/public/razorpayKey`);
@@ -45,71 +44,112 @@ function Pay() {
             keyFromServer = keyRes.data.keyId;
           }
         } catch {
-          // ignore and fallback to env
+          // fallback to env
         }
 
-        const finalKey = keyFromServer || razorpayKey;
+        const finalKey = keyFromServer || razorpayKeyEnv;
         if (!finalKey) {
           throw new Error(
-            "Razorpay key is missing. Configure it on backend (/client/order/public/razorpayKey) or set VITE_RAZORPAY_KEY_ID in your .env."
+            'Razorpay key missing. Configure backend public key or VITE_RAZORPAY_KEY_ID.'
           );
         }
 
-        // Use public endpoint for payment gateway (no auth required)
         const res = await axios.get(`${api}/client/order/getOrderDetailsForPayment/${id}`);
-        
         if (!res.data?.success || !res.data?.order) {
-          send({ type: "payment-status", status: "failed", error: "Invalid Order" });
-          alert("Invalid Order");
-          return;
+          send({ type: 'payment-status', status: 'failed', error: 'Invalid Order' });
+          throw new Error(res.data?.error || 'Invalid order');
         }
 
         const order = res.data.order;
-
         if (!order?.razorpayOrderId) {
-          send({ type: "payment-status", status: "failed", error: "Invalid Order ID" });
-          alert("Invalid Order");
-          return;
+          throw new Error('Invalid Razorpay order ID');
         }
+
+        if (cancelled) return;
+        setMessage('Opening Razorpay…');
 
         const options = {
           key: finalKey,
-          amount: order.amount * 100,
-          currency: "INR",
-          name: "Gigzi",
-          description: "Artist Booking",
+          amount: Math.round(Number(order.amount) * 100),
+          currency: 'INR',
+          name: 'Gigzi',
+          description: 'Artist Booking',
           order_id: order.razorpayOrderId,
+          handler: async function (response) {
+            try {
+              setMessage('Verifying payment…');
+              send({ type: 'payment-status', status: 'success', data: response });
 
-          handler: function (response) {
-            send({ type: "payment-status", status: "success", data: response });
-            window.location.href = "/success";
+              // Mobile WebView: native side may verify; still try web verify when token exists
+              if (token) {
+                await axios.post(
+                  `${api}/client/order/verifyPayment`,
+                  {
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                  },
+                  { headers: { Authorization: `Bearer ${token}` } }
+                );
+              }
+
+              const q = new URLSearchParams({
+                payment_id: response.razorpay_payment_id || '',
+                order_id: response.razorpay_order_id || '',
+                signature: response.razorpay_signature || '',
+              });
+              window.location.href = `/success?${q.toString()}`;
+            } catch (err) {
+              console.error('Verify error:', err);
+              const msg =
+                err.response?.data?.error || err.message || 'Payment verification failed';
+              send({ type: 'payment-status', status: 'failed', error: msg });
+              window.location.href = `/failed?reason=${encodeURIComponent(msg)}`;
+            }
           },
-
-          theme: { color: "#4D55CC" },
+          modal: {
+            ondismiss: function () {
+              send({ type: 'payment-status', status: 'failed', error: 'Payment cancelled' });
+              setMessage('Payment cancelled');
+              window.location.href = `/failed?reason=${encodeURIComponent('Payment cancelled')}`;
+            },
+          },
+          theme: { color: '#4D55CC' },
         };
 
+        if (!window.Razorpay) {
+          throw new Error('Razorpay script not loaded. Refresh and try again.');
+        }
+
         const rzp = new window.Razorpay(options);
-
-        rzp.on("payment.failed", function (response) {
-          send({ type: "payment-status", status: "failed", error: response.error });
-          window.location.href = "/failed";
+        rzp.on('payment.failed', function (response) {
+          const err = response?.error?.description || 'Payment failed';
+          send({ type: 'payment-status', status: 'failed', error: response.error });
+          window.location.href = `/failed?reason=${encodeURIComponent(err)}`;
         });
-
         rzp.open();
       } catch (err) {
-        console.error("Payment initialization error:", err);
-        const errorMessage = err.response?.data?.error || err.message || "Failed to initialize payment";
-        send({ type: "payment-status", status: "failed", error: errorMessage });
-        alert(`Payment Error: ${errorMessage}`);
+        console.error('Payment initialization error:', err);
+        const errorMessage =
+          err.response?.data?.error || err.message || 'Failed to initialize payment';
+        send({ type: 'payment-status', status: 'failed', error: errorMessage });
+        if (!cancelled) setMessage(errorMessage);
       }
     }
 
     startPayment();
-  }, [id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [id, api, razorpayKeyEnv, token]);
 
   return (
-    <div className="flex justify-center items-center h-screen">
-      <p>Loading Payment...</p>
+    <div className="flex flex-col justify-center items-center h-screen bg-[#F4F6FB] px-4">
+      <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-8 max-w-md w-full text-center">
+        <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-[#021d5c] mb-4" />
+        <p className="text-gray-800 font-semibold">{message}</p>
+        <p className="text-gray-400 text-xs mt-3">Do not close this window</p>
+      </div>
     </div>
   );
 }
