@@ -2,76 +2,65 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { postMethod } from '../utils/apiService';
 import { useAuthStore } from '../store/authStore';
-import { Mail, Lock, ArrowLeft } from 'lucide-react';
+import { Phone, Lock, ArrowLeft } from 'lucide-react';
 import { jwtDecode } from 'jwt-decode';
+import {
+  getApiBody,
+  getSendOtpAlert,
+  isValidIndianMobile,
+  normalizeMobile,
+} from '../utils/authApi';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
+  const [mobile, setMobile] = useState('');
   const [otp, setOtp] = useState('');
-  const [isEmailEntered, setIsEmailEntered] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
   const navigate = useNavigate();
   const { setToken, setUsername, setCity, setUser, setRole } = useAuthStore();
 
   const handleLogin = async () => {
-    if (!email || !otp) {
-      alert('Please enter email and OTP');
+    const mobileToSend = normalizeMobile(mobile);
+    if (!mobileToSend || !otp) {
+      alert('Please enter mobile number and OTP');
       return;
     }
     try {
       setLoading(true);
-      const response = await postMethod('/v3/auth/login', { email, otp });
+      const response = await postMethod('/v3/auth/login', { mobile: mobileToSend, otp });
+      const parsed = getApiBody(response);
 
-      if (response?.error) {
-        alert(response.error);
+      if (!parsed.ok) {
+        alert(parsed.error || 'Login failed');
         return;
       }
 
-      if (response?.status || response?.data?.status || response?.success) {
-        const token = response?.token || response?.data?.token;
-        const userData = response?.user || response?.data?.user || response?.data;
+      const token = parsed.token;
+      const userData = parsed.user;
+      if (!token) {
+        alert('Login failed. Please try again.');
+        return;
+      }
 
-        if (token) {
-          try {
-            const decoded = jwtDecode(token);
-            const userRole = decoded.role || userData?.role || 'user';
-            setToken(token);
-            setUser(userData);
-            setRole(userRole);
-            setUsername(userData?.name || decoded.name || '');
-            setCity(userData?.city || decoded.city || '');
-
-            // Redirect based on role
-            if (userRole === 'artist') {
-              navigate('/artist/dashboard');
-            } else {
-              navigate('/home');
-            }
-          } catch (e) {
-            console.error('Token decode error:', e);
-            const userRole = userData?.role || 'user';
-            setToken(token);
-            setUser(userData);
-            setRole(userRole);
-            setUsername(userData?.name || '');
-            setCity(userData?.city || '');
-
-            // Redirect based on role
-            if (userRole === 'artist') {
-              navigate('/artist/dashboard');
-            } else {
-              navigate('/home');
-            }
-          }
-        } else {
-          alert('Login failed. Please try again.');
-        }
-      } else {
-        alert(response?.message || 'Login failed. Please try again.');
+      try {
+        const decoded = jwtDecode(token);
+        const userRole = decoded.role || userData?.role || 'user';
+        setToken(token);
+        setUser(userData);
+        setRole(userRole);
+        setUsername(userData?.name || decoded.name || '');
+        setCity(userData?.city || decoded.city || '');
+        navigate(userRole === 'artist' ? '/artist/dashboard' : '/home');
+      } catch {
+        setToken(token);
+        setUser(userData);
+        setRole(userData?.role || 'user');
+        setUsername(userData?.name || '');
+        setCity(userData?.city || '');
+        navigate('/home');
       }
     } catch (error) {
-      console.error('Login error:', error);
       alert(error?.message || 'Something went wrong');
     } finally {
       setLoading(false);
@@ -79,29 +68,20 @@ export default function Login() {
   };
 
   const sendOtp = async () => {
-    const emailToSend = String(email || '').trim();
-    if (!emailToSend) {
-      alert('Please enter your email address');
-      return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(emailToSend)) {
-      alert('Please enter a valid email address');
+    const mobileToSend = normalizeMobile(mobile);
+    if (!isValidIndianMobile(mobileToSend)) {
+      alert('Please enter a valid 10-digit mobile number');
       return;
     }
 
     try {
       setOtpLoading(true);
-      const response = await postMethod('/v3/auth/sendOtp', { email: emailToSend });
-
-      if (response?.status || response?.data?.status) {
-        alert(response?.message || response?.data?.message || 'OTP sent successfully to your email');
-        setIsEmailEntered(true);
-      } else {
-        alert(response?.error || 'Failed to send OTP');
-      }
+      const response = await postMethod('/v3/auth/sendOtp', { mobile: mobileToSend });
+      const parsed = getApiBody(response);
+      const alertInfo = getSendOtpAlert(parsed);
+      alert(alertInfo.message);
+      if (parsed.ok) setOtpSent(true);
     } catch (error) {
-      console.error('OTP sending failed:', error);
       alert(error?.message || 'Failed to send OTP');
     } finally {
       setOtpLoading(false);
@@ -117,35 +97,41 @@ export default function Login() {
         </Link>
 
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Login 👋</h1>
-        <p className="text-gray-600 mb-8">Welcome back! Please login to continue</p>
+        <p className="text-gray-600 mb-8">Welcome back! Login with WhatsApp OTP</p>
 
         <div className="space-y-6">
           <div>
             <label className="flex items-center text-sm font-semibold text-gray-700 mb-2">
-              <Mail className="w-4 h-4 mr-2" />
-              Email Address
+              <Phone className="w-4 h-4 mr-2" />
+              Mobile Number
             </label>
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC] focus:border-transparent"
-            />
+            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#4D55CC]">
+              <span className="pl-4 text-gray-500">+91</span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                placeholder="10-digit mobile number"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                maxLength={10}
+                className="w-full px-4 py-3 border-0 rounded-xl focus:outline-none bg-transparent"
+              />
+            </div>
+            <p className="mt-1 text-xs text-gray-500">OTP will be sent on WhatsApp</p>
           </div>
 
-          {isEmailEntered && (
+          {otpSent && (
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="flex items-center text-sm font-semibold text-gray-700">
                   <Lock className="w-4 h-4 mr-2" />
-                  Enter OTP
+                  Enter 6-digit OTP
                 </label>
                 <button
                   onClick={sendOtp}
-                  disabled={otpLoading || !email}
+                  disabled={otpLoading || mobile.length !== 10}
                   className={`text-xs px-3 py-1 rounded-full ${
-                    otpLoading || !email
+                    otpLoading || mobile.length !== 10
                       ? 'bg-gray-200 text-gray-500'
                       : 'bg-[#4D55CC] text-white'
                   }`}
@@ -155,28 +141,28 @@ export default function Login() {
               </div>
               <input
                 type="text"
-                placeholder="Enter OTP"
+                placeholder="Enter 6-digit OTP"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 maxLength={6}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC] focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
               />
             </div>
           )}
 
-          {!isEmailEntered ? (
+          {!otpSent ? (
             <button
               onClick={sendOtp}
-              disabled={otpLoading || !email}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={otpLoading || mobile.length !== 10}
+              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
-              {otpLoading ? 'Sending OTP...' : 'Send OTP'}
+              {otpLoading ? 'Sending OTP...' : 'Send WhatsApp OTP'}
             </button>
           ) : (
             <button
               onClick={handleLogin}
-              disabled={loading || !otp}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={loading || otp.length !== 6}
+              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {loading ? 'Logging in...' : 'Login'}
             </button>
@@ -187,6 +173,11 @@ export default function Login() {
               <span className="text-gray-600">Don't have an account? </span>
               <Link to="/signup" className="text-[#4D55CC] font-semibold hover:underline">
                 Sign Up
+              </Link>
+            </div>
+            <div>
+              <Link to="/link-mobile" className="text-[#021d5c] font-semibold text-sm underline">
+                Registered with email? Link your mobile
               </Link>
             </div>
             <div>
@@ -201,4 +192,3 @@ export default function Login() {
     </div>
   );
 }
-

@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ArtistLogin from "./pages/ArtistLogin";
 import ArtistSignup from "./pages/ArtistSignup";
+import LinkMobile from "./pages/LinkMobile";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import Account from "./pages/Account";
@@ -35,6 +36,7 @@ import { useAuthStore } from "./store/authStore";
 import Pay from "./components/Pay";
 import Success from "./components/Success";
 import Privacy from "./components/Privacy";
+import TrackOrder from "./pages/TrackOrder";
 import BirthdayComebackPlan from "./components/Yash";
 import BirthdaySurprise from "./components/Yash";
 import Birthday3D from "./components/Yash";
@@ -65,12 +67,16 @@ function App() {
         <Route path="/preauth" element={<PreAuth />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/link-mobile" element={<LinkMobile />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/pay" element={<Pay />} />
         <Route path="/success" element={<Success />} />
+        <Route path="/track/:id" element={<TrackOrder />} />
+        <Route path="/track/:id/:token" element={<TrackOrder />} />
         <Route path="/artist/login" element={<ArtistLogin />} />
         <Route path="/artist/signup" element={<ArtistSignup />} />
+        <Route path="/artist/link-mobile" element={<LinkMobile />} />
         <Route path="/birthday" element={<Birthday3D />} />
         
         <Route
@@ -162,28 +168,6 @@ function App() {
         />
         
         <Route
-          path="/artist/:id"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <ArtistProfile />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
-        
-        <Route
-          path="/booking/:artistId"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <PreBooking />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
-        
-        <Route
           path="/artist/dashboard"
           element={
             <ProtectedRoute requireRole="artist">
@@ -222,6 +206,28 @@ function App() {
             <ProtectedRoute requireRole="artist">
               <AppLayout>
                 <ArtistWallet />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/artist/:id"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <ArtistProfile />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/booking/:artistId"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <PreBooking />
               </AppLayout>
             </ProtectedRoute>
           }
