@@ -92,13 +92,7 @@ function OrderCard({ order, onOpen }) {
   const dateText = formatDate(order.eventDate || order.slotId?.Date);
   const address = formatAddress(order.eventLocation || order.address);
   const amount = order.amount ?? order.totalAmount;
-  const timeText =
-    order.eventTime ||
-    (order.slotId?.slotNumber === 1
-      ? 'Morning / Afternoon'
-      : order.slotId?.slotNumber === 2
-        ? 'Evening'
-        : null);
+  const timeText = order.eventTime || 'Full day';
 
   return (
     <button

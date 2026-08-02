@@ -23,14 +23,18 @@ function normalizeDate(dateValue) {
 
 function formatDate(dateString) {
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  return date.toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 export default function ArtistSlots() {
   const { token } = useAuthStore();
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadingKeys, setLoadingKeys] = useState({});
+  const [loadingDates, setLoadingDates] = useState({});
 
   const fetchSlots = useCallback(async () => {
     if (!token) return;
@@ -56,28 +60,31 @@ export default function ArtistSlots() {
     fetchSlots();
   }, [fetchSlots]);
 
-  const getSlotsForDate = (date) => {
+  const getDaySlot = (date) => {
     const normalizedDate = normalizeDate(date);
-    return slots.filter((slot) => slot.Date === normalizedDate);
+    const daySlots = slots.filter((slot) => slot.Date === normalizedDate);
+    const booked = daySlots.find((s) => s.isBooked === true || s.status === 'BOOKED');
+    if (booked) return booked;
+    return daySlots.find((s) => s.status === 'AVAILABLE' || (!s.isBooked && s.status !== 'BOOKED')) || null;
   };
 
   const isBooked = (slot) => slot?.isBooked === true || slot?.status === 'BOOKED';
+  const isAvailable = (slot) => !!slot && !isBooked(slot);
 
-  const handleToggle = async (date, slotNumber) => {
+  const handleToggle = async (date) => {
     const normalizedDate = normalizeDate(date);
-    const key = `${normalizedDate}-${slotNumber}`;
-    const existing = getSlotsForDate(date).find((s) => (s.slotNumber || 1) === slotNumber);
+    const existing = getDaySlot(date);
 
     if (existing && isBooked(existing)) {
-      alert('This slot has been booked by a client and cannot be changed.');
+      alert('This day is booked and cannot be changed.');
       return;
     }
 
-    setLoadingKeys((prev) => ({ ...prev, [key]: true }));
+    setLoadingDates((prev) => ({ ...prev, [normalizedDate]: true }));
     try {
       const response = await postMethod(
         '/artist/addSlots/toggleSlot',
-        { Date: date, slotNumber },
+        { Date: date },
         token
       );
 
@@ -86,110 +93,143 @@ export default function ArtistSlots() {
         return;
       }
       if (response?.success === false) {
-        alert(response?.message || 'Failed to update slot');
+        alert(response?.message || 'Failed to update availability');
         return;
       }
 
       await fetchSlots();
     } catch (error) {
       console.error('Error toggling slot:', error);
-      alert('Failed to update slot');
+      alert('Failed to update availability');
     } finally {
-      setLoadingKeys((prev) => ({ ...prev, [key]: false }));
+      setLoadingDates((prev) => ({ ...prev, [normalizedDate]: false }));
     }
   };
 
   const next7Days = getNext7Days();
   const stats = {
-    total: slots.length,
-    available: slots.filter((s) => !isBooked(s)).length,
-    booked: slots.filter((s) => isBooked(s)).length,
+    available: next7Days.filter((d) => isAvailable(getDaySlot(d))).length,
+    booked: next7Days.filter((d) => isBooked(getDaySlot(d))).length,
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Manage Slots</h1>
-        <p className="text-gray-600">Tap a slot below to toggle your availability</p>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
-          <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-          <p className="text-sm text-gray-500">All</p>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F5F6FA]">
+      <header className="bg-gradient-to-r from-[#021d5c] to-[#3d4db8] text-white">
+        <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 pb-10">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Availability</h1>
+          <p className="text-white/75 text-sm mt-1">
+            One booking per day. Toggle a day on or off.
+          </p>
+          <div className="flex gap-2 mt-5">
+            <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
+              <p className="text-[11px] text-white/60">Open</p>
+              <p className="text-xl font-bold">{stats.available}</p>
+            </div>
+            <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
+              <p className="text-[11px] text-white/60">Booked</p>
+              <p className="text-xl font-bold">{stats.booked}</p>
+            </div>
+          </div>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
-          <p className="text-2xl font-bold text-green-600">{stats.available}</p>
-          <p className="text-sm text-gray-500">Available</p>
+      </header>
+
+      <div className="max-w-xl mx-auto px-4 sm:px-6 -mt-4 pb-12 relative z-10">
+        <div className="bg-sky-50 border border-sky-100 rounded-2xl p-3.5 mb-4 flex items-start gap-2.5">
+          <Info className="w-4 h-4 text-sky-700 mt-0.5 shrink-0" />
+          <p className="text-sky-900 text-sm">
+            Turn a day <span className="font-semibold">on</span> so clients can book it.
+            Booked days stay locked until the event is done.
+          </p>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
-          <p className="text-2xl font-bold text-red-600">{stats.booked}</p>
-          <p className="text-sm text-gray-500">Booked</p>
-        </div>
-      </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 flex items-start">
-        <Info className="w-5 h-5 text-blue-600 mr-3 mt-0.5 flex-shrink-0" />
-        <p className="text-blue-800 text-sm">
-          Tap a slot to make it available or unavailable. Booked slots cannot be changed here.
-        </p>
-      </div>
+        {loading ? (
+          <div className="space-y-3">
+            {[...Array(7)].map((_, i) => (
+              <div key={i} className="h-16 rounded-2xl bg-white border border-[#EEF0F6] animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-[#EEF0F6] shadow-sm overflow-hidden divide-y divide-slate-100">
+            {next7Days.map((date) => {
+              const slot = getDaySlot(date);
+              const booked = isBooked(slot);
+              const available = isAvailable(slot);
+              const updating = !!loadingDates[date];
 
-      {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {[...Array(7)].map((_, i) => (
-            <div key={i} className="bg-gray-200 animate-pulse rounded-2xl h-32" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {next7Days.map((date) => {
-            const dateSlots = getSlotsForDate(date);
-            const slot1 = dateSlots.find((s) => (s.slotNumber || 1) === 1);
-            const slot2 = dateSlots.find((s) => (s.slotNumber || 1) === 2);
-
-            return (
-              <div key={date} className="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
-                <div className="flex items-center mb-3">
-                  <Calendar className="w-4 h-4 text-[#4D55CC] mr-2" />
-                  <p className="font-semibold text-gray-900 text-sm">{formatDate(date)}</p>
-                </div>
-                <div className="space-y-2">
-                  {[1, 2].map((slotNumber) => {
-                    const slot = slotNumber === 1 ? slot1 : slot2;
-                    const booked = isBooked(slot);
-                    const available = !!slot && !booked;
-                    const key = `${date}-${slotNumber}`;
-                    const isUpdating = loadingKeys[key];
-
-                    return (
-                      <button
-                        key={slotNumber}
-                        onClick={() => handleToggle(date, slotNumber)}
-                        disabled={isUpdating || booked}
-                        className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              return (
+                <div
+                  key={date}
+                  className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        booked
+                          ? 'bg-rose-50 text-rose-600'
+                          : available
+                            ? 'bg-emerald-50 text-emerald-600'
+                            : 'bg-slate-100 text-slate-400'
+                      }`}
+                    >
+                      {booked ? (
+                        <Lock className="w-4 h-4" />
+                      ) : (
+                        <Calendar className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 truncate">
+                        {formatDate(date)}
+                      </p>
+                      <p
+                        className={`text-xs font-medium mt-0.5 ${
                           booked
-                            ? 'bg-red-500 text-white cursor-not-allowed'
+                            ? 'text-rose-600'
                             : available
-                            ? 'bg-green-500 text-white hover:bg-green-600'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        } disabled:opacity-60`}
+                              ? 'text-emerald-600'
+                              : 'text-slate-400'
+                        }`}
                       >
-                        {isUpdating ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : booked ? (
-                          <Lock className="w-3.5 h-3.5" />
-                        ) : null}
-                        Slot {slotNumber} · {booked ? 'Booked' : available ? 'Available' : 'Off'}
-                      </button>
-                    );
-                  })}
+                        {booked
+                          ? `Booked${slot?.bookedBy?.name ? ` · ${slot.bookedBy.name}` : ''}`
+                          : available
+                            ? 'Open for booking'
+                            : 'Closed'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={available || booked}
+                    aria-label={`Toggle ${formatDate(date)}`}
+                    disabled={updating || booked}
+                    onClick={() => handleToggle(date)}
+                    className={`relative h-8 w-14 rounded-full transition-colors shrink-0 disabled:cursor-not-allowed ${
+                      booked
+                        ? 'bg-rose-400'
+                        : available
+                          ? 'bg-emerald-500'
+                          : 'bg-slate-200'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1 left-1 h-6 w-6 rounded-full bg-white shadow transition-transform flex items-center justify-center ${
+                        available || booked ? 'translate-x-6' : 'translate-x-0'
+                      }`}
+                    >
+                      {updating ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
+                      ) : null}
+                    </span>
+                  </button>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

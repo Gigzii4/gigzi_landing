@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { getMethod } from '../utils/apiService';
+import PageLoader from '../components/PageLoader';
 import {
   Search,
   Calendar,
@@ -398,10 +399,8 @@ export default function Home() {
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="bg-white/80 animate-pulse rounded-2xl h-44 border border-[#EEF0F6]" />
-                ))}
+              <div className="bg-white rounded-3xl border border-[#EEF0F6]">
+                <PageLoader label="Loading categories…" />
               </div>
             ) : events.length === 0 ? (
               <div className="bg-white rounded-3xl border border-[#EEF0F6] p-10 text-center">
@@ -475,10 +474,8 @@ export default function Home() {
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="bg-white animate-pulse rounded-3xl h-64 border border-[#EEF0F6]" />
-                ))}
+              <div className="bg-white rounded-3xl border border-[#EEF0F6]">
+                <PageLoader label="Loading artists…" />
               </div>
             ) : featuredArtists.length === 0 ? (
               <EmptyState
@@ -512,10 +509,8 @@ export default function Home() {
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="aspect-[3/4] bg-white animate-pulse rounded-2xl" />
-                ))}
+              <div className="bg-white rounded-3xl border border-[#EEF0F6]">
+                <PageLoader label="Loading spotlight…" />
               </div>
             ) : featuredPortfolios.length === 0 ? (
               <EmptyState

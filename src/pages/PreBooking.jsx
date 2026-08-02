@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { getMethod, postMethod } from '../utils/apiService';
+import PageLoader, { InlineLoader } from '../components/PageLoader';
 import { Calendar, MapPin, CreditCard, ArrowLeft, Clock, User, Tag, X } from 'lucide-react';
 import { SELECTED_COUPON_KEY } from './Coupons';
 
@@ -17,10 +18,14 @@ function formatSlotDate(value) {
   });
 }
 
-function slotLabel(slot) {
-  if (slot?.slotNumber === 1) return 'Morning / Afternoon';
-  if (slot?.slotNumber === 2) return 'Evening';
-  return 'Available slot';
+function slotLabel() {
+  return 'Full day';
+}
+
+function categoryIdOf(cat) {
+  if (!cat) return '';
+  if (typeof cat === 'string') return cat;
+  return String(cat._id || cat.id || '');
 }
 
 export default function PreBooking() {
@@ -30,7 +35,8 @@ export default function PreBooking() {
   const { token } = useAuthStore();
 
   const slotId = searchParams.get('slotId');
-  const categoryFromUrl = searchParams.get('category');
+  const categoryFromUrl = searchParams.get('category') || '';
+  const categoryNameFromUrl = searchParams.get('categoryName') || '';
 
   const [artist, setArtist] = useState(null);
   const [slot, setSlot] = useState(null);
@@ -41,8 +47,14 @@ export default function PreBooking() {
   const [durationHours, setDurationHours] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState(categoryFromUrl || '');
   const [loading, setLoading] = useState(true);
+  const [categoryLoading, setCategoryLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState(() => localStorage.getItem(SELECTED_COUPON_KEY) || '');
+  const [categoryDetails, setCategoryDetails] = useState(null);
+
+  useEffect(() => {
+    if (categoryFromUrl) setSelectedCategoryId(categoryFromUrl);
+  }, [categoryFromUrl]);
 
   const categories = useMemo(() => {
     const list = artist?.eventcategories || [];
@@ -50,12 +62,38 @@ export default function PreBooking() {
   }, [artist]);
 
   const selectedCategory = useMemo(() => {
-    if (!categories.length) return null;
-    const match = categories.find((c) => String(c._id || c) === String(selectedCategoryId));
-    return match || categories[0];
-  }, [categories, selectedCategoryId]);
+    const id = selectedCategoryId || categoryFromUrl;
+    const match = categories.find((c) => String(categoryIdOf(c)) === String(id));
+    if (match && typeof match === 'object') {
+      if (
+        (match.fees == null || match.fees === undefined) &&
+        categoryDetails &&
+        String(categoryDetails._id) === String(match._id || id)
+      ) {
+        return { ...match, ...categoryDetails };
+      }
+      return match;
+    }
+    if (categoryDetails && String(categoryDetails._id) === String(id)) {
+      return categoryDetails;
+    }
+    // Never fall back to first category when URL/category is set (e.g. Test, not Tattoo)
+    if (id) {
+      return {
+        _id: id,
+        name: categoryNameFromUrl || categoryDetails?.name || 'Selected category',
+        fees: categoryDetails?.fees ?? null,
+      };
+    }
+    return categories[0] || categoryDetails || null;
+  }, [categories, selectedCategoryId, categoryDetails, categoryFromUrl, categoryNameFromUrl]);
 
-  const artistFee = selectedCategory?.fees || artist?.pricing || 0;
+  const artistFee = Number(
+    selectedCategory?.fees ??
+      categoryDetails?.fees ??
+      artist?.pricing ??
+      0
+  ) || 0;
 
   useEffect(() => {
     if (!token) {
@@ -77,9 +115,11 @@ export default function PreBooking() {
         const artistData = artistRes?.data || (artistRes?.success ? artistRes : null);
         setArtist(artistData);
 
-        if (artistData?.eventcategories?.length && !categoryFromUrl) {
+        if (categoryFromUrl) {
+          setSelectedCategoryId(categoryFromUrl);
+        } else if (artistData?.eventcategories?.length) {
           const first = artistData.eventcategories[0];
-          setSelectedCategoryId(first._id || first);
+          setSelectedCategoryId(categoryIdOf(first) || first);
         }
 
         if (slotRes?.success && slotRes?.data) {
@@ -106,6 +146,41 @@ export default function PreBooking() {
     load();
   }, [artistId, slotId, token, navigate, categoryFromUrl]);
 
+  // Load category fees (same source as mobile PreBooking)
+  useEffect(() => {
+    const categoryId = selectedCategoryId || categoryFromUrl;
+    if (!categoryId || !token) return;
+
+    let cancelled = false;
+    const loadCategory = async () => {
+      try {
+        setCategoryLoading(true);
+        const response = await getMethod(
+          `/admin/eventCat/getSingleCategory/${categoryId}`,
+          token
+        );
+        if (cancelled) return;
+        const cat =
+          response?.category ||
+          response?.data?.category ||
+          response?.data ||
+          null;
+        if (cat && (cat._id || cat.fees != null)) {
+          setCategoryDetails(cat);
+        }
+      } catch (err) {
+        console.error('Error fetching category fees:', err);
+      } finally {
+        if (!cancelled) setCategoryLoading(false);
+      }
+    };
+
+    loadCategory();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCategoryId, categoryFromUrl, token]);
+
   const resolveAddressString = () => {
     if (selectedAddressId) {
       const a = addresses.find((x) => String(x._id) === String(selectedAddressId));
@@ -118,7 +193,7 @@ export default function PreBooking() {
 
   const handleBooking = async () => {
     const address = resolveAddressString();
-    const categoryId = selectedCategory?._id || selectedCategoryId;
+    const categoryId = selectedCategoryId || selectedCategory?._id || categoryFromUrl;
 
     if (!slotId || !slot) {
       alert('Slot is missing. Go back and select a slot.');
@@ -188,8 +263,25 @@ export default function PreBooking() {
         throw new Error('Payment order ID missing. Please try again.');
       }
 
-      // Open payment page (same as mobile WebView)
-      window.location.href = `/pay?orderId=${encodeURIComponent(razorpayOrderId)}`;
+      // Prefill Razorpay with logged-in mobile (backend also returns customer on pay page)
+      const payQs = new URLSearchParams({ orderId: razorpayOrderId });
+      const authState = useAuthStore.getState();
+      const userMobile =
+        authState?.user?.mobile ||
+        // Last OTP login number if user object omitted mobile
+        (() => {
+          try {
+            return sessionStorage.getItem('gigzi_last_mobile') || '';
+          } catch {
+            return '';
+          }
+        })();
+      const userName = authState?.user?.name || authState?.username;
+      const userEmail = authState?.user?.email;
+      if (userMobile) payQs.set('contact', String(userMobile).replace(/\D/g, '').slice(-10));
+      if (userName) payQs.set('name', userName);
+      if (userEmail) payQs.set('email', userEmail);
+      window.location.href = `/pay?${payQs.toString()}`;
     } catch (error) {
       console.error('Booking error:', error);
       alert(error?.message || 'Something went wrong');
@@ -200,16 +292,23 @@ export default function PreBooking() {
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-white animate-pulse rounded-3xl h-96 border border-[#EEF0F6]" />
+        <div className="bg-white rounded-3xl border border-[#EEF0F6] overflow-hidden">
+          <PageLoader label="Loading booking…" />
+        </div>
       </div>
     );
   }
+
+  const artistBackQs = new URLSearchParams();
+  if (categoryFromUrl) artistBackQs.set('category', categoryFromUrl);
+  if (categoryNameFromUrl) artistBackQs.set('categoryName', categoryNameFromUrl);
+  const artistBack = `/artist/${artistId}${artistBackQs.toString() ? `?${artistBackQs}` : ''}`;
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 pb-16">
       <button
         type="button"
-        onClick={() => navigate(`/artist/${artistId}`)}
+        onClick={() => navigate(artistBack)}
         className="flex items-center text-gray-600 hover:text-gray-900 mb-6"
       >
         <ArrowLeft className="w-5 h-5 mr-2" />
@@ -237,26 +336,55 @@ export default function PreBooking() {
           </div>
         ) : (
           <div className="bg-amber-50 text-amber-800 rounded-2xl p-4 mb-6 text-sm">
-            Slot not found. <Link to={`/artist/${artistId}`} className="underline">Pick a slot again</Link>.
+            Slot not found. <Link to={artistBack} className="underline">Pick a slot again</Link>.
           </div>
         )}
 
         <div className="space-y-5">
-          {categories.length > 0 && (
+          {(categories.length > 0 || selectedCategoryId) && (
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Category</label>
               <select
-                value={selectedCategory?._id || selectedCategoryId}
+                value={selectedCategoryId || selectedCategory?._id || ''}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
               >
-                {categories.map((c) => (
-                  <option key={c._id || c} value={c._id || c}>
-                    {c.name || 'Category'}
-                    {c.fees != null ? ` — ₹${c.fees}` : ''}
+                {/* Ensure URL category appears even if not in artist.eventcategories yet */}
+                {selectedCategoryId &&
+                !categories.some((c) => String(categoryIdOf(c)) === String(selectedCategoryId)) ? (
+                  <option value={selectedCategoryId}>
+                    {categoryNameFromUrl || categoryDetails?.name || 'Selected category'}
+                    {categoryDetails?.fees != null
+                      ? ` — ₹${Number(categoryDetails.fees).toLocaleString('en-IN')}`
+                      : ''}
                   </option>
-                ))}
+                ) : null}
+                {categories.map((c) => {
+                  const fee =
+                    c.fees ??
+                    (String(categoryIdOf(c)) === String(categoryDetails?._id)
+                      ? categoryDetails?.fees
+                      : null);
+                  return (
+                    <option key={categoryIdOf(c) || c} value={categoryIdOf(c) || c}>
+                      {c.name || 'Category'}
+                      {fee != null && fee !== '' ? ` — ₹${Number(fee).toLocaleString('en-IN')}` : ''}
+                    </option>
+                  );
+                })}
               </select>
+              {categoryLoading ? (
+                <div className="mt-2">
+                  <InlineLoader label="Loading category price…" />
+                </div>
+              ) : selectedCategory?.name ? (
+                <p className="text-xs text-slate-500 mt-1.5">
+                  Price for {selectedCategory.name}:{' '}
+                  <span className="font-semibold text-slate-800">
+                    ₹{Number(artistFee).toLocaleString('en-IN')}
+                  </span>
+                </p>
+              ) : null}
             </div>
           )}
 
@@ -373,11 +501,20 @@ export default function PreBooking() {
 
           <div className="bg-[#F7F8FC] rounded-2xl p-5 border border-[#EEF0F6]">
             <div className="flex justify-between items-center">
-              <span className="text-gray-600 flex items-center text-sm">
-                <User className="w-4 h-4 mr-1.5" />
-                Artist fee
+              <span className="text-gray-600 flex items-start text-sm">
+                <User className="w-4 h-4 mr-1.5 mt-0.5 shrink-0" />
+                <span>
+                  Artist fee
+                  {selectedCategory?.name ? (
+                    <span className="block text-xs text-slate-400 mt-0.5">
+                      {selectedCategory.name}
+                    </span>
+                  ) : null}
+                </span>
               </span>
-              <span className="text-2xl font-bold text-gray-900">₹{artistFee || 0}</span>
+              <span className="text-2xl font-bold text-gray-900 tabular-nums">
+                ₹{Number(artistFee || 0).toLocaleString('en-IN')}
+              </span>
             </div>
             <p className="text-xs text-gray-400 mt-2">
               Final amount (fees/GST/discount) is calculated on the server at payment.
@@ -387,14 +524,17 @@ export default function PreBooking() {
           <button
             type="button"
             onClick={handleBooking}
-            disabled={submitting || !slot}
-            className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-4 rounded-full font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center"
+            disabled={submitting || !slot || categoryLoading}
+            className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-4 rounded-full font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {submitting ? (
-              'Starting payment…'
+              <>
+                <span className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                Starting payment…
+              </>
             ) : (
               <>
-                <CreditCard className="w-5 h-5 mr-2" />
+                <CreditCard className="w-5 h-5" />
                 Proceed to payment
               </>
             )}

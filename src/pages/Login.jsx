@@ -43,21 +43,37 @@ export default function Login() {
         return;
       }
 
+      // Ensure mobile is on stored user (used for Razorpay prefill)
+      const userWithMobile = {
+        ...(userData || {}),
+        mobile: userData?.mobile || mobileToSend,
+      };
+
       try {
         const decoded = jwtDecode(token);
-        const userRole = decoded.role || userData?.role || 'user';
+        const userRole = decoded.role || userWithMobile?.role || 'user';
         setToken(token);
-        setUser(userData);
+        setUser(userWithMobile);
         setRole(userRole);
-        setUsername(userData?.name || decoded.name || '');
-        setCity(userData?.city || decoded.city || '');
+        setUsername(userWithMobile?.name || decoded.name || '');
+        setCity(userWithMobile?.city || decoded.city || '');
+        try {
+          sessionStorage.setItem('gigzi_last_mobile', mobileToSend);
+        } catch {
+          /* ignore */
+        }
         navigate(userRole === 'artist' ? '/artist/dashboard' : '/home');
       } catch {
         setToken(token);
-        setUser(userData);
-        setRole(userData?.role || 'user');
-        setUsername(userData?.name || '');
-        setCity(userData?.city || '');
+        setUser(userWithMobile);
+        setRole(userWithMobile?.role || 'user');
+        setUsername(userWithMobile?.name || '');
+        setCity(userWithMobile?.city || '');
+        try {
+          sessionStorage.setItem('gigzi_last_mobile', mobileToSend);
+        } catch {
+          /* ignore */
+        }
         navigate('/home');
       }
     } catch (error) {

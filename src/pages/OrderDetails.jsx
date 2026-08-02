@@ -88,9 +88,7 @@ function statusBadgeClass(status) {
 }
 
 function slotLabel(slotNumber) {
-  if (slotNumber === 1) return 'Morning / Afternoon';
-  if (slotNumber === 2) return 'Evening';
-  return null;
+  return 'Full day';
 }
 
 function DetailItem({ icon: Icon, label, value }) {

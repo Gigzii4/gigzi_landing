@@ -2,9 +2,27 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 
+function digitsOnly(value) {
+  return String(value || '').replace(/\D/g, '');
+}
+
+function toRazorpayContact(value) {
+  const digits = digitsOnly(value);
+  if (digits.length >= 10) {
+    const ten = digits.slice(-10);
+    return `+91${ten}`;
+  }
+  return undefined;
+}
+
 function Pay() {
-  const id = new URLSearchParams(window.location.search).get('orderId');
+  const search = new URLSearchParams(window.location.search);
+  const id = search.get('orderId');
+  const urlContact = search.get('contact') || search.get('mobile') || '';
+  const urlName = search.get('name') || '';
+  const urlEmail = search.get('email') || '';
   const token = useAuthStore((s) => s.token);
+  const authUser = useAuthStore((s) => s.user);
   const [message, setMessage] = useState('Loading payment…');
 
   const api =
@@ -68,6 +86,15 @@ function Pay() {
         if (cancelled) return;
         setMessage('Opening Razorpay…');
 
+        const fromOrder = order.customer || {};
+        const contact =
+          toRazorpayContact(fromOrder.contact) ||
+          toRazorpayContact(urlContact) ||
+          toRazorpayContact(authUser?.mobile) ||
+          toRazorpayContact(authUser?.phone);
+        const name = fromOrder.name || urlName || authUser?.name || undefined;
+        const email = fromOrder.email || urlEmail || authUser?.email || undefined;
+
         const options = {
           key: finalKey,
           amount: Math.round(Number(order.amount) * 100),
@@ -75,6 +102,15 @@ function Pay() {
           name: 'Gigzi',
           description: 'Artist Booking',
           order_id: order.razorpayOrderId,
+          prefill: {
+            ...(name ? { name } : {}),
+            ...(email ? { email } : {}),
+            ...(contact ? { contact } : {}),
+          },
+          readonly: {
+            // Keep prefilled contact locked so user isn't asked to re-type
+            ...(contact ? { contact: true } : {}),
+          },
           handler: async function (response) {
             try {
               setMessage('Verifying payment…');
@@ -141,7 +177,7 @@ function Pay() {
     return () => {
       cancelled = true;
     };
-  }, [id, api, razorpayKeyEnv, token]);
+  }, [id, api, razorpayKeyEnv, token, authUser, urlContact, urlName, urlEmail]);
 
   return (
     <div className="flex flex-col justify-center items-center h-screen bg-[#F4F6FB] px-4">

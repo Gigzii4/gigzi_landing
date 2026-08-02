@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { getMethod } from '../utils/apiService';
 import { useAuthStore } from '../store/authStore';
 import { enrichArtistsWithSlots } from '../utils/artistSlots';
+import PageLoader from '../components/PageLoader';
 import {
   Search as SearchIcon,
   MapPin,
@@ -483,13 +484,8 @@ export default function Search() {
 
         {/* Results */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[...Array(6)].map((_, i) => (
-              <div
-                key={i}
-                className="bg-white animate-pulse rounded-2xl h-24 border border-[#EEF0F6]"
-              />
-            ))}
+          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm">
+            <PageLoader label="Finding artists…" />
           </div>
         ) : filteredArtists.length === 0 ? (
           <div className="bg-white rounded-3xl border border-[#EEF0F6] p-12 text-center shadow-sm">
@@ -530,7 +526,16 @@ export default function Search() {
                 <button
                   key={artist._id || artist.id}
                   type="button"
-                  onClick={() => navigate(`/artist/${artist._id || artist.id}`)}
+                  onClick={() => {
+                    const id = artist._id || artist.id;
+                    const qs = new URLSearchParams();
+                    if (selectedCategory) qs.set('category', String(selectedCategory));
+                    if (activeCategoryName && activeCategoryName !== 'All artists') {
+                      qs.set('categoryName', activeCategoryName);
+                    }
+                    const q = qs.toString();
+                    navigate(`/artist/${id}${q ? `?${q}` : ''}`);
+                  }}
                   className="group flex items-center gap-3 bg-white rounded-2xl border border-[#EEF0F6] shadow-sm hover:shadow-md hover:border-[#c7d2fe] transition text-left w-full p-2.5 pr-3"
                 >
                   <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-xl overflow-hidden bg-[#EEF0F6]">
