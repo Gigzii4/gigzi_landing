@@ -80,11 +80,9 @@ function App() {
         <Route
           path="/home"
           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Home />
-              </AppLayout>
-            </ProtectedRoute>
+            <AppLayout>
+              <Home />
+            </AppLayout>
           }
         />
         
@@ -130,11 +128,9 @@ function App() {
         <Route
           path="/search"
           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Search />
-              </AppLayout>
-            </ProtectedRoute>
+            <AppLayout>
+              <Search />
+            </AppLayout>
           }
         />
         
@@ -185,11 +181,9 @@ function App() {
         <Route
           path="/artist/:id"
           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <ArtistProfile />
-              </AppLayout>
-            </ProtectedRoute>
+            <AppLayout>
+              <ArtistProfile />
+            </AppLayout>
           }
         />
         
@@ -273,22 +267,18 @@ function App() {
         <Route
           path="/about"
           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <About />
-              </AppLayout>
-            </ProtectedRoute>
+            <AppLayout>
+              <About />
+            </AppLayout>
           }
         />
         
         <Route
           path="/terms"
           element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Terms />
-              </AppLayout>
-            </ProtectedRoute>
+            <AppLayout>
+              <Terms />
+            </AppLayout>
           }
         />
         

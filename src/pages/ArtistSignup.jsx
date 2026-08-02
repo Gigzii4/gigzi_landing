@@ -204,14 +204,6 @@ export default function ArtistSignup() {
                 Login
               </Link>
             </div>
-            <div>
-              <Link
-                to="/artist/link-mobile"
-                className="text-[#021d5c] font-semibold text-sm underline"
-              >
-                Registered with email? Link your mobile
-              </Link>
-            </div>
           </div>
         </div>
       </div>

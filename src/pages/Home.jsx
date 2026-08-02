@@ -217,11 +217,11 @@ export default function Home() {
                 {getGreeting()}
               </p>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                {username || 'there'}
+                {token ? username || 'there' : 'Book artists'}
               </h1>
               <button
                 type="button"
-                onClick={() => navigate('/account/addresses')}
+                onClick={() => navigate(token ? '/account/addresses' : '/login')}
                 className="mt-2 inline-flex items-center text-white/85 text-sm hover:text-white"
               >
                 <MapPin className="w-4 h-4 mr-1.5" />
@@ -231,11 +231,11 @@ export default function Home() {
             </div>
             <button
               type="button"
-              onClick={() => navigate('/account')}
+              onClick={() => navigate(token ? '/account' : '/login')}
               className="w-12 h-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-lg font-bold shrink-0 hover:bg-white/25 transition"
-              aria-label="Account"
+              aria-label={token ? 'Account' : 'Log in'}
             >
-              {(username || 'U').charAt(0).toUpperCase()}
+              {token ? (username || 'U').charAt(0).toUpperCase() : '→'}
             </button>
           </div>
 

@@ -1,12 +1,15 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 
 export default function ProtectedRoute({ children, requireRole = null }) {
   const { token, role } = useAuthStore();
+  const location = useLocation();
 
   if (!token) {
-    return <Navigate to="/login" replace />;
+    const next = `${location.pathname}${location.search || ''}`;
+    const qs = next && next !== '/' ? `?next=${encodeURIComponent(next)}` : '';
+    return <Navigate to={`/login${qs}`} replace />;
   }
 
   if (requireRole && role !== requireRole) {
@@ -15,4 +18,3 @@ export default function ProtectedRoute({ children, requireRole = null }) {
 
   return children;
 }
-

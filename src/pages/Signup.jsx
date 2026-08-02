@@ -215,11 +215,6 @@ export default function Signup() {
               </Link>
             </div>
             <div>
-              <Link to="/link-mobile" className="text-[#021d5c] font-semibold text-sm underline">
-                Registered with email? Link your mobile
-              </Link>
-            </div>
-            <div>
               <span className="text-gray-600">Are you an artist? </span>
               <Link to="/artist/signup" className="text-[#4D55CC] font-semibold hover:underline">
                 Artist Sign Up

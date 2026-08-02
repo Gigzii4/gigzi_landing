@@ -25,8 +25,11 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center space-x-6">
-            <Link to="/" className="text-gray-700 hover:text-[#4D55CC] font-medium">
-              Home
+            <Link to={token ? (role === 'artist' ? '/artist/dashboard' : '/home') : '/home'} className="text-gray-700 hover:text-[#4D55CC] font-medium">
+              {token && role === 'artist' ? 'Dashboard' : 'Browse'}
+            </Link>
+            <Link to="/search" className="text-gray-700 hover:text-[#4D55CC] font-medium">
+              Search
             </Link>
             {token ? (
               <>
@@ -57,10 +60,10 @@ export default function Navbar() {
                   Login
                 </Link>
                 <Link
-                  to="/signup"
+                  to="/preauth"
                   className="bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white px-4 py-2 rounded-full font-medium hover:opacity-90"
                 >
-                  Sign Up
+                  Get started
                 </Link>
               </>
             )}
@@ -78,20 +81,23 @@ export default function Navbar() {
       {isMenuOpen && (
         <div className="md:hidden bg-white border-t">
           <div className="px-4 pt-2 pb-4 space-y-2">
-            <Link to="/" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
-              Home
+            <Link to="/home" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
+              Browse
+            </Link>
+            <Link to="/search" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
+              Search
             </Link>
             {token ? (
               <>
-                <Link to="/orders" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
+                <Link to="/orders" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
                   Orders
                 </Link>
                 {role === 'artist' && (
-                  <Link to="/artist/dashboard" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
+                  <Link to="/artist/dashboard" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
                     Dashboard
                   </Link>
                 )}
-                <Link to="/account" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
+                <Link to="/account" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
                   Account
                 </Link>
                 <button
@@ -103,14 +109,15 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Link to="/login" className="block py-2 text-gray-700 hover:text-[#4D55CC]">
+                <Link to="/login" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
                   Login
                 </Link>
                 <Link
-                  to="/signup"
+                  to="/preauth"
                   className="block py-2 bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white rounded-full text-center font-medium"
+                  onClick={() => setIsMenuOpen(false)}
                 >
-                  Sign Up
+                  Get started
                 </Link>
               </>
             )}

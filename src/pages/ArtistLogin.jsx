@@ -182,14 +182,6 @@ export default function ArtistLogin() {
               </Link>
             </div>
             <div>
-              <Link
-                to="/artist/link-mobile"
-                className="text-[#021d5c] font-semibold text-sm underline"
-              >
-                Registered with email? Link your mobile
-              </Link>
-            </div>
-            <div>
               <span className="text-gray-600">Book as a client? </span>
               <Link to="/login" className="text-[#4D55CC] font-semibold hover:underline">
                 User Login

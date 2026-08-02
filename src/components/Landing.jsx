@@ -1,269 +1,130 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { 
-  FaInstagram, FaLinkedin, FaGlobe, FaCheckCircle, FaStar, FaUsers, 
-  FaCalendarAlt, FaRocket, FaShieldAlt, FaHeadset, FaAward,
-  FaCreditCard, FaSearch, FaHandshake,
-  FaChevronDown, FaChevronUp, FaChevronRight
-} from "react-icons/fa";
+import { Link } from 'react-router-dom';
+import { ArrowRight, Smartphone } from 'lucide-react';
 
-export default function ComingSoon() {
+const PLAY_STORE =
+  'https://play.google.com/store/apps/details?id=com.yash2121.gigzi';
 
-  const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
-
-  const validateEmail = (email) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
-  };
-
-  const handleEmailSubmit = async (e) => {
-    e.preventDefault();
-    setEmailError("");
-
-    if (!email) {
-      setEmailError("Please enter your email address");
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setEmailError("Please enter a valid email address");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      setEmail("");
-      setTimeout(() => setIsSubmitted(false), 5000);
-    }, 1500);
-  };
-
-  useEffect(() => {
-    const canvas = document.getElementById("particles");
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    let w, h;
-
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    }
-
-    window.addEventListener("resize", resize);
-    resize();
-
-    for (let i = 0; i < 60; i++) {
-      particles.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 2 + 1,
-        dx: (Math.random() - 0.5),
-        dy: (Math.random() - 0.5),
-      });
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
-      particles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    function update() {
-      particles.forEach(p => {
-        p.x += p.dx;
-        p.y += p.dy;
-        if (p.x < 0 || p.x > w) p.dx *= -1;
-        if (p.y < 0 || p.y > h) p.dy *= -1;
-      });
-    }
-
-    function loop() {
-      draw();
-      update();
-      requestAnimationFrame(loop);
-    }
-
-    loop();
-  }, []);
-
+export default function Landing() {
   return (
-    <div className="relative min-h-screen flex flex-col items-center overflow-hidden text-center text-gray-800">
+    <div className="relative min-h-screen flex flex-col text-white overflow-hidden bg-[#021d5c]">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(77,85,204,0.5), transparent 60%), radial-gradient(ellipse 50% 35% at 100% 100%, rgba(6,50,140,0.45), transparent 50%)',
+        }}
+      />
 
-      {/* Background */}
-      <div className="absolute inset-0 -z-30 animate-gradient bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500"></div>
-
-      {/* Particles */}
-      <canvas id="particles" className="absolute inset-0 -z-20"></canvas>
-
-      {/* NAVBAR */}
-      <nav className="w-full z-50 pt-6 pb-4 px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold text-white">
-            Gigzi
-          </Link>
-
-          <div className="flex gap-4">
-            <Link
-              to="/login"
-              className="bg-white text-purple-600 px-6 py-2 rounded-full font-semibold"
-            >
-              Login
-            </Link>
-          </div>
+      <nav className="relative z-10 px-5 pt-6">
+        <div className="max-w-lg mx-auto flex items-center justify-between">
+          <span className="text-lg font-bold tracking-tight">Gigzi</span>
+          <a
+            href={PLAY_STORE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold bg-white/15 border border-white/25 px-3.5 py-1.5 rounded-full hover:bg-white/25 transition"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            Get app
+          </a>
         </div>
       </nav>
 
-      {/* HERO */}
-      <section className="pt-20 pb-24 px-6 text-center text-white">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-10">
+        <div className="w-full max-w-lg">
+          <div className="text-center mb-9">
+            <p className="text-[clamp(2.75rem,10vw,3.75rem)] font-extrabold tracking-tight leading-none mb-3">
+              Gigzi
+            </p>
+            <p className="text-white/70 text-[15px] leading-relaxed max-w-sm mx-auto">
+              One place to hire artists — or get booked as one.
+            </p>
+          </div>
 
-        <h1 className="text-4xl md:text-7xl font-extrabold mb-6">
-          Gigzi is Live 🚀
-        </h1>
+          <div className="rounded-3xl bg-white text-[#021d5c] p-5 sm:p-6 mb-4 shadow-[0_16px_48px_rgba(0,0,0,0.22)]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#4D55CC] mb-1.5">
+              For clients
+            </p>
+            <h2 className="text-xl font-bold mb-1.5">I want to book an artist</h2>
+            <p className="text-sm text-slate-600 leading-relaxed mb-5">
+              Browse categories → pick an artist → choose a date → pay securely.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <Link
+                to="/home"
+                className="group flex-1 inline-flex items-center justify-center gap-2 bg-[#021d5c] text-white py-3 rounded-full font-semibold text-sm hover:bg-[#032a7a] transition"
+              >
+                Browse artists
+                <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                to="/login"
+                className="flex-1 inline-flex items-center justify-center py-3 rounded-full font-semibold text-sm border border-[#021d5c]/20 text-[#021d5c] hover:bg-[#F4F6FB] transition"
+              >
+                Client log in
+              </Link>
+            </div>
+          </div>
 
-        <p className="text-lg md:text-xl mb-10 text-white/80">
-          Discover and book amazing artists for your events.  
-          Download the Gigzi app now!
-        </p>
+          <div className="rounded-3xl border border-white/25 bg-white/5 backdrop-blur-sm p-5 sm:p-6 mb-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-white/55 mb-1.5">
+              For artists
+            </p>
+            <h2 className="text-xl font-bold mb-1.5">I want to get bookings</h2>
+            <p className="text-sm text-white/65 leading-relaxed mb-5">
+              Sign up → set your slots → get orders → withdraw earnings.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <Link
+                to="/artist/signup"
+                className="group flex-1 inline-flex items-center justify-center gap-2 bg-white text-[#021d5c] py-3 rounded-full font-semibold text-sm hover:bg-white/95 transition"
+              >
+                Join as artist
+                <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                to="/artist/login"
+                className="flex-1 inline-flex items-center justify-center py-3 rounded-full font-semibold text-sm border border-white/35 text-white hover:bg-white/10 transition"
+              >
+                Artist log in
+              </Link>
+            </div>
+          </div>
 
-        {/* PLAY STORE BUTTON */}
-        <a
-          href="https://play.google.com/store/apps/details?id=com.yash2121.gigzi"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:scale-105 transition-transform"
-        >
-          <div className="bg-white/20 backdrop-blur-xl rounded-xl p-3 border-2 border-white/30 shadow-xl inline-block">
+          <a
+            href={PLAY_STORE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-4 rounded-3xl bg-[#0B0F1A] border border-white/15 px-5 py-4 hover:border-white/30 hover:bg-black/60 transition"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10">
+              <Smartphone className="w-6 h-6" />
+            </span>
+            <span className="flex-1 text-left min-w-0">
+              <span className="block text-[11px] font-medium text-white/50 uppercase tracking-wide">
+                Android
+              </span>
+              <span className="block text-base font-bold text-white leading-tight">
+                Get the Gigzi app
+              </span>
+              <span className="block text-xs text-white/55 mt-0.5">
+                Faster booking · alerts · on the go
+              </span>
+            </span>
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
               alt="Get it on Google Play"
-              className="h-16"
+              className="h-10 sm:h-11 shrink-0"
             />
-          </div>
-        </a>
-
-        {/* SOCIAL PROOF */}
-        {/* <div className="mt-12 flex items-center justify-center gap-8 text-white/80">
-          <div className="flex items-center gap-2">
-            <FaUsers />
-            <span className="font-semibold">10K+</span>
-            <span className="text-sm">Users</span>
-          </div>
-
-          <div className="h-6 w-px bg-white/30"></div>
-
-          <div className="flex items-center gap-2">
-            <FaStar className="text-yellow-300"/>
-            <span className="font-semibold">4.8</span>
-            <span className="text-sm">Rating</span>
-          </div>
-        </div> */}
-
-      </section>
-
-      {/* FEATURES */}
-      <section className="bg-white py-20 w-full text-purple-900">
-        <h2 className="text-3xl font-bold mb-10">What’s Coming with Gigzi</h2>
-
-        <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 px-6">
-
-          <div className="p-6 bg-white shadow-md rounded-2xl">
-            <h3 className="text-lg font-semibold text-purple-700 mb-2">
-              🎤 Artist Discovery
-            </h3>
-            <p className="text-gray-700">
-              Find and book verified performers effortlessly.
-            </p>
-          </div>
-
-          <div className="p-6 bg-white shadow-md rounded-2xl">
-            <h3 className="text-lg font-semibold text-purple-700 mb-2">
-              🎉 Event Management
-            </h3>
-            <p className="text-gray-700">
-              Manage bookings and schedules easily.
-            </p>
-          </div>
-
-          <div className="p-6 bg-white shadow-md rounded-2xl">
-            <h3 className="text-lg font-semibold text-purple-700 mb-2">
-              💡 Smart Platform
-            </h3>
-            <p className="text-gray-700">
-              Connecting artists and organizers with technology.
-            </p>
-          </div>
-
+          </a>
         </div>
-      </section>
+      </main>
 
-      {/* FOOTER */}
-      <footer className="py-12 text-center text-white">
-
-        <div className="flex justify-center gap-6 mb-6">
-
-          <a
-            href="https://instagram.com/gigzii_official"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaInstagram size={28}/>
-          </a>
-
-          <a
-            href="https://linkedin.com/company/gigzii"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaLinkedin size={28}/>
-          </a>
-
-          <a
-            href="https://www.gigzi.in"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FaGlobe size={28}/>
-          </a>
-
-        </div>
-
-        <p className="text-white/70 text-sm">
-          © {new Date().getFullYear()} Gigzi. All rights reserved.
+      <footer className="relative z-10 px-5 pb-7 text-center">
+        <p className="text-[11px] text-white/35">
+          © {new Date().getFullYear()} Gigzi · official@gigzi.in
         </p>
-
-        <p className="text-white/60 text-xs mt-2">
-          Registration: UDYAM-MH-18-0478176 | Email: official@gigzi.in
-        </p>
-
       </footer>
-
-      <style>{`
-
-      .animate-gradient{
-        background-size:400% 400%;
-        animation:gradientMove 15s ease infinite;
-      }
-
-      @keyframes gradientMove{
-        0%{background-position:0% 50%}
-        50%{background-position:100% 50%}
-        100%{background-position:0% 50%}
-      }
-
-      `}</style>
-
     </div>
   );
 }

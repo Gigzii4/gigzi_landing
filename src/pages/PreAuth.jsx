@@ -15,7 +15,7 @@ export default function PreAuth() {
 
         {/* Hire Artist Button */}
         <button
-          onClick={() => navigate('/signup')}
+          onClick={() => navigate('/home')}
           className="w-full mb-5 bg-gradient-to-r from-[#021d5c] via-[#06328c] to-[#4D55CC] text-white rounded-full p-6 shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 relative overflow-hidden group"
         >
           <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
@@ -26,7 +26,7 @@ export default function PreAuth() {
               </div>
               <div className="text-left">
                 <h3 className="text-xl font-bold mb-1">Hire Artist</h3>
-                <p className="text-white/80 text-sm">Find and book artists for your events</p>
+                <p className="text-white/80 text-sm">Browse artists now — sign up when you book</p>
               </div>
             </div>
             <ArrowRight className="w-6 h-6 text-white" />
