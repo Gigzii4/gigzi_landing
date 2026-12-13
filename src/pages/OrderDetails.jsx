@@ -16,6 +16,12 @@ import {
   Shield,
   Sparkles,
 } from 'lucide-react';
+import {
+  InvoiceButton,
+  CompletionAndReview,
+  RequestCancellationButton,
+  ReportProblemButton,
+} from './order/OrderActions';
 
 const DEFAULT_GIGZI_PHONE = '+917021910311';
 
@@ -95,8 +101,8 @@ function DetailItem({ icon: Icon, label, value }) {
   if (!value) return null;
   return (
     <div className="flex gap-3">
-      <div className="w-10 h-10 rounded-xl bg-[#021d5c]/6 flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4 text-[#021d5c]" />
+      <div className="w-10 h-10 rounded-xl bg-brand-600/6 flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-ink" />
       </div>
       <div className="min-w-0">
         <p className="text-xs font-medium text-slate-500 mb-0.5">{label}</p>
@@ -213,10 +219,12 @@ export default function OrderDetails() {
   const categoryName = formatCategory(order?.eventCategory);
   const amount = order?.amount ?? order?.totalAmount;
   const gigziPhone = normalizePhone(supportContact?.supportPhone) || DEFAULT_GIGZI_PHONE;
-  const canCancel =
-    eligibility?.allowed &&
-    order?.status !== 'cancelled' &&
-    order?.status !== 'completed';
+  const isActive = order?.status !== 'cancelled' && order?.status !== 'completed';
+  const canCancel = eligibility?.allowed && isActive;
+  // Policy blocks self-cancel: offer a cancellation request to support instead of a dead end.
+  const canRequestCancel =
+    isActive && order?.paymentStatus === 'paid' && eligibility && !eligibility.allowed;
+  const isPaidAndDone = order?.status === 'completed' && order?.paymentStatus === 'paid';
 
   const statusIndex = useMemo(() => {
     if (!order?.status || order.status === 'cancelled') return -1;
@@ -226,9 +234,9 @@ export default function OrderDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
+      <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block h-11 w-11 rounded-full border-2 border-[#021d5c]/20 border-t-[#021d5c] animate-spin" />
+          <div className="inline-block h-11 w-11 rounded-full border-2 border-brand-700/20 border-t-brand-700 animate-spin" />
           <p className="text-slate-500 mt-4 text-sm">Loading your booking…</p>
         </div>
       </div>
@@ -237,7 +245,7 @@ export default function OrderDetails() {
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-surface flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <div className="w-16 h-16 rounded-2xl bg-slate-200/80 flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-8 h-8 text-slate-500" />
@@ -249,7 +257,7 @@ export default function OrderDetails() {
           <button
             type="button"
             onClick={() => navigate('/orders')}
-            className="bg-[#021d5c] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
+            className="bg-brand-600 text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
           >
             Back to Orders
           </button>
@@ -259,9 +267,9 @@ export default function OrderDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB]">
+    <div className="min-h-screen bg-surface">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] text-white">
+      <section className="relative overflow-hidden bg-hero text-white">
         <div
           className="pointer-events-none absolute inset-0 opacity-30"
           style={{
@@ -339,9 +347,9 @@ export default function OrderDetails() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-5 pb-14 space-y-4 relative z-10">
         {/* Status tracker */}
         {order.status !== 'cancelled' && (
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 sm:p-6">
+          <div className="bg-white rounded-3xl border border-line shadow-sm p-5 sm:p-6">
             <div className="flex items-center gap-2 mb-5">
-              <Sparkles className="w-4 h-4 text-[#021d5c]" />
+              <Sparkles className="w-4 h-4 text-ink" />
               <h2 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
                 Order progress
               </h2>
@@ -357,7 +365,7 @@ export default function OrderDetails() {
                         done
                           ? 'bg-emerald-500 border-emerald-500 text-white'
                           : active
-                            ? 'bg-[#021d5c] border-[#021d5c] text-white'
+                            ? 'bg-brand-600 border-brand-700 text-white'
                             : 'bg-slate-50 border-slate-200 text-slate-400'
                       }`}
                     >
@@ -379,7 +387,7 @@ export default function OrderDetails() {
 
         {/* Event + payment */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 sm:p-6 space-y-5">
+          <div className="bg-white rounded-3xl border border-line shadow-sm p-5 sm:p-6 space-y-5">
             <h2 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
               Event details
             </h2>
@@ -405,7 +413,7 @@ export default function OrderDetails() {
             <DetailItem icon={MapPin} label="Address" value={addressText} />
           </div>
 
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 sm:p-6 space-y-5">
+          <div className="bg-white rounded-3xl border border-line shadow-sm p-5 sm:p-6 space-y-5">
             <h2 className="text-sm font-bold text-slate-900 tracking-wide uppercase">
               Payment
             </h2>
@@ -459,6 +467,12 @@ export default function OrderDetails() {
                     Reason: {order.cancellationReason}
                   </p>
                 )}
+                {order.refundPercentage != null && (
+                  <p className="text-sm text-rose-700 mt-1">
+                    Refund: {order.refundPercentage}%
+                    {order.refundStatus ? ` · ${formatStatus(order.refundStatus)}` : ''}
+                  </p>
+                )}
                 {order.cancelledAt && (
                   <p className="text-xs text-rose-600 mt-1">
                     {new Date(order.cancelledAt).toLocaleString('en-IN')}
@@ -510,8 +524,10 @@ export default function OrderDetails() {
             </div>
           )}
 
+        <CompletionAndReview order={order} token={token} onChanged={fetchOrderDetails} />
+
         {/* Gigzi help */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#021d5c] to-[#06328c] text-white p-5 sm:p-6 shadow-md">
+        <div className="rounded-3xl bg-hero text-white p-5 sm:p-6 shadow-md">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex items-start gap-3 flex-1">
               <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
@@ -539,7 +555,17 @@ export default function OrderDetails() {
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          {isPaidAndDone && <InvoiceButton order={order} token={token} />}
+          {canRequestCancel && (
+            <RequestCancellationButton
+              order={order}
+              token={token}
+              eligibility={eligibility}
+              eventDateText={formatDate(eventDate)}
+            />
+          )}
+          {!isActive && <ReportProblemButton order={order} token={token} />}
           <Link
             to="/orders"
             className="flex-1 text-center rounded-2xl border border-slate-200 bg-white px-5 py-3.5 font-semibold text-slate-700 hover:bg-slate-50 transition"
@@ -586,7 +612,7 @@ export default function OrderDetails() {
               value={cancellationReason}
               onChange={(e) => setCancellationReason(e.target.value)}
               placeholder="Tell us why you’re cancelling…"
-              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#021d5c]/30 min-h-[110px] text-slate-900"
+              className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-700/30 min-h-[110px] text-slate-900"
             />
 
             <div className="flex gap-3 mt-5">

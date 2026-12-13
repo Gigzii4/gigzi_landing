@@ -1,12 +1,19 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useState } from 'react';
-import { Menu, X, User, LogOut, Package } from 'lucide-react';
+import { Menu, X, LogOut, Bell } from 'lucide-react';
+import { initials, gradientFor, Logo } from '../ui/kit';
+
+const linkCls = ({ isActive }) =>
+  `px-3.5 py-2 rounded-full text-sm font-semibold transition ${
+    isActive ? 'bg-white/12 text-white' : 'text-white/70 hover:text-white hover:bg-white/8'
+  }`;
 
 export default function Navbar() {
   const { token, username, role, logout } = useAuthStore();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isArtist = token && role === 'artist';
 
   const handleLogout = () => {
     logout();
@@ -14,110 +21,117 @@ export default function Navbar() {
     setIsMenuOpen(false);
   };
 
+  const links = !token
+    ? [
+        { to: '/home', label: 'Browse' },
+        { to: '/search', label: 'Search' },
+      ]
+    : isArtist
+      ? [
+          { to: '/artist/dashboard', label: 'Dashboard' },
+          { to: '/artist/slots', label: 'Slots' },
+          { to: '/artist/wallet', label: 'Wallet' },
+          { to: '/artist/portfolio', label: 'Portfolio' },
+        ]
+      : [
+          { to: '/home', label: 'Home' },
+          { to: '/search', label: 'Search' },
+          { to: '/orders', label: 'Bookings' },
+          { to: '/support', label: 'Help' },
+        ];
+
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <Link to="/" className="flex items-center">
-            <span className="text-2xl font-bold bg-gradient-to-r from-[#021d5c] to-[#4D55CC] bg-clip-text text-transparent">
-              Gigzi
-            </span>
+    <nav className="bg-hero-1/95 backdrop-blur-md sticky top-0 z-50 border-b border-white/8 pt-[env(safe-area-inset-top)]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16 gap-4">
+          <Link to="/" aria-label="Gigzi home">
+            <Logo />
           </Link>
 
-          <div className="hidden md:flex items-center space-x-6">
-            <Link to={token ? (role === 'artist' ? '/artist/dashboard' : '/home') : '/home'} className="text-gray-700 hover:text-[#4D55CC] font-medium">
-              {token && role === 'artist' ? 'Dashboard' : 'Browse'}
-            </Link>
-            <Link to="/search" className="text-gray-700 hover:text-[#4D55CC] font-medium">
-              Search
-            </Link>
+          <div className="hidden md:flex items-center gap-1">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} className={linkCls}>
+                {l.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
             {token ? (
               <>
-                <Link to="/orders" className="text-gray-700 hover:text-[#4D55CC] font-medium flex items-center">
-                  <Package className="w-5 h-5 mr-1" />
-                  Orders
-                </Link>
-                {role === 'artist' ? (
-                  <Link to="/artist/dashboard" className="text-gray-700 hover:text-[#4D55CC] font-medium">
-                    Dashboard
+                {!isArtist && (
+                  <Link to="/notifications" className="w-10 h-10 rounded-full grid place-items-center text-white/80 hover:text-white hover:bg-white/10" aria-label="Notifications">
+                    <Bell className="w-5 h-5" />
                   </Link>
-                ) : null}
-                <Link to="/account" className="text-gray-700 hover:text-[#4D55CC] font-medium flex items-center">
-                  <User className="w-5 h-5 mr-1" />
-                  {username || 'Account'}
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="text-gray-700 hover:text-red-600 font-medium flex items-center"
+                )}
+                <Link
+                  to={isArtist ? '/artist/profile' : '/account'}
+                  className="hidden md:inline-flex items-center gap-2 rounded-full pl-1 pr-3.5 py-1 hover:bg-white/10"
                 >
-                  <LogOut className="w-5 h-5 mr-1" />
-                  Logout
+                  <span className="w-8 h-8 rounded-full grid place-items-center text-white text-xs font-extrabold" style={{ background: gradientFor(username || 'G') }}>
+                    {initials(username || 'G')}
+                  </span>
+                  <span className="text-sm font-semibold text-white max-w-32 truncate">{username || 'Account'}</span>
+                </Link>
+                <button onClick={handleLogout} className="hidden md:grid w-10 h-10 rounded-full place-items-center text-white/60 hover:text-white hover:bg-white/10" aria-label="Log out" title="Log out">
+                  <LogOut className="w-5 h-5" />
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" className="text-gray-700 hover:text-[#4D55CC] font-medium">
-                  Login
+                <Link to="/login" className="hidden sm:inline-flex px-4 py-2 rounded-full text-sm font-semibold text-white/85 hover:text-white hover:bg-white/10">
+                  Log in
                 </Link>
-                <Link
-                  to="/preauth"
-                  className="bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white px-4 py-2 rounded-full font-medium hover:opacity-90"
-                >
+                <Link to="/preauth" className="inline-flex px-4 sm:px-5 py-2 rounded-full text-sm font-bold bg-accent text-white shadow-glow hover:bg-accent-600 transition">
                   Get started
                 </Link>
               </>
             )}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden w-10 h-10 rounded-full grid place-items-center text-white hover:bg-white/10"
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           </div>
-
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden text-gray-700"
-          >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
         </div>
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-t">
-          <div className="px-4 pt-2 pb-4 space-y-2">
-            <Link to="/home" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
-              Browse
-            </Link>
-            <Link to="/search" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
-              Search
-            </Link>
+        <div className="md:hidden border-t border-white/10 bg-hero-1">
+          <div className="px-4 pt-2 pb-4 space-y-1">
+            {links.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                onClick={() => setIsMenuOpen(false)}
+                className={({ isActive }) => `block px-4 py-3 rounded-2xl font-semibold ${isActive ? 'bg-white/10 text-white' : 'text-white/75'}`}
+              >
+                {l.label}
+              </NavLink>
+            ))}
             {token ? (
               <>
-                <Link to="/orders" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
-                  Orders
-                </Link>
-                {role === 'artist' && (
-                  <Link to="/artist/dashboard" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
-                    Dashboard
-                  </Link>
-                )}
-                <Link to="/account" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
-                  Account
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left py-2 text-gray-700 hover:text-red-600"
+                <NavLink
+                  to={isArtist ? '/artist/profile' : '/account'}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block px-4 py-3 rounded-2xl font-semibold text-white/75"
                 >
-                  Logout
+                  {isArtist ? 'My profile' : 'Account'}
+                </NavLink>
+                <button onClick={handleLogout} className="block w-full text-left px-4 py-3 rounded-2xl font-semibold text-accent">
+                  Log out
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" className="block py-2 text-gray-700 hover:text-[#4D55CC]" onClick={() => setIsMenuOpen(false)}>
-                  Login
+                <Link to="/login" onClick={() => setIsMenuOpen(false)} className="block px-4 py-3 rounded-2xl font-semibold text-white/75">
+                  Log in
                 </Link>
-                <Link
-                  to="/preauth"
-                  className="block py-2 bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white rounded-full text-center font-medium"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Get started
+                <Link to="/artist/signup" onClick={() => setIsMenuOpen(false)} className="block px-4 py-3 rounded-2xl font-semibold text-white/75">
+                  Join as artist
                 </Link>
               </>
             )}

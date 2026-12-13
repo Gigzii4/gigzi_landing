@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { PhotoOrInitials } from '../../components/ui/kit';
 import { useAuthStore } from '../../store/authStore';
-import { getMethod, putMethod } from '../../utils/apiService';
+import { getMethod } from '../../utils/apiService';
+import { STATUS_LABEL, artistEarningOf, nextStepOf } from '../../utils/artistApi';
 import {
+  ChevronRight,
   Package,
   Calendar,
   Wallet,
@@ -12,8 +15,6 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-
-const STATUS_OPTIONS = ['pending', 'confirmed', 'left_for_event', 'on_going', 'completed', 'cancelled'];
 
 const FILTERS = [
   { key: 'active', label: 'Active' },
@@ -44,7 +45,8 @@ function formatStatus(status) {
 function formatCategory(category) {
   if (!category) return null;
   if (typeof category === 'object') return category.name || null;
-  return String(category);
+  // The backend sends an unpopulated ObjectId; don't show raw ids.
+  return /^[a-f0-9]{24}$/i.test(String(category)) ? null : String(category);
 }
 
 function formatAddress(address) {
@@ -103,7 +105,6 @@ export default function ArtistDashboard() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [updatingId, setUpdatingId] = useState(null);
   const [filter, setFilter] = useState('active');
   const [query, setQuery] = useState('');
 
@@ -125,33 +126,6 @@ export default function ArtistDashboard() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  const handleStatusChange = async (orderId, newStatus) => {
-    try {
-      setUpdatingId(orderId);
-      const response = await putMethod(
-        `/artist/order/updateOrderStatus/${orderId}`,
-        { status: newStatus },
-        token
-      );
-      if (response?.error) {
-        alert(response.error);
-        return;
-      }
-      if (response?.success === false) {
-        alert(response?.error || response?.message || 'Failed to update status');
-        return;
-      }
-      setOrders((prev) =>
-        prev.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o))
-      );
-    } catch (error) {
-      console.error('Error updating order status:', error);
-      alert('Failed to update status');
-    } finally {
-      setUpdatingId(null);
-    }
-  };
 
   const counts = useMemo(() => {
     const active = orders.filter((o) => isActiveStatus(o.status)).length;
@@ -181,9 +155,9 @@ export default function ArtistDashboard() {
   const firstName = (username?.trim() || 'Artist').split(/\s+/)[0];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#F5F6FA]">
+    <div className="min-h-[calc(100vh-4rem)] bg-surface">
       {/* Compact header — orders first */}
-      <header className="bg-gradient-to-r from-[#021d5c] to-[#3d4db8] text-white">
+      <header className="bg-hero text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-5">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
@@ -246,7 +220,7 @@ export default function ArtistDashboard() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-3 pb-12 relative z-10">
         {/* Search + filters */}
-        <div className="bg-white rounded-2xl border border-[#EEF0F6] shadow-sm p-3 sm:p-4 mb-4">
+        <div className="bg-white rounded-2xl border border-line shadow-sm p-3 sm:p-4 mb-4">
           <div className="relative mb-3">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -254,7 +228,7 @@ export default function ArtistDashboard() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by client, category, or order ID"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#021d5c]/20 focus:border-[#021d5c]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700/30"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto pb-0.5">
@@ -273,7 +247,7 @@ export default function ArtistDashboard() {
                   onClick={() => setFilter(f.key)}
                   className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
                     active
-                      ? 'bg-[#021d5c] text-white'
+                      ? 'bg-brand-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
                   }`}
                 >
@@ -304,9 +278,9 @@ export default function ArtistDashboard() {
                 key={t.path}
                 type="button"
                 onClick={() => navigate(t.path)}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-[#EEF0F6] px-3 py-2 text-xs font-semibold text-slate-700"
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-line px-3 py-2 text-xs font-semibold text-slate-700"
               >
-                <Icon className="w-3.5 h-3.5 text-[#021d5c]" />
+                <Icon className="w-3.5 h-3.5 text-ink" />
                 {t.label}
               </button>
             );
@@ -317,11 +291,11 @@ export default function ArtistDashboard() {
         {loading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-28 rounded-2xl bg-white border border-[#EEF0F6] animate-pulse" />
+              <div key={i} className="h-28 rounded-2xl bg-white border border-line animate-pulse" />
             ))}
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="text-center py-16 px-6 bg-white rounded-2xl border border-[#EEF0F6]">
+          <div className="text-center py-16 px-6 bg-white rounded-2xl border border-line">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
               <Package className="w-6 h-6 text-slate-400" />
             </div>
@@ -341,23 +315,25 @@ export default function ArtistDashboard() {
               const name = clientNameOf(order);
               const category = formatCategory(order.eventCategory);
               const dateText = formatDate(order.eventDate || order.slotId?.Date);
-              const address = formatAddress(order.eventLocation || order.address);
-              const amount = order.amount ?? order.totalAmount;
-                  const timeText = order.eventTime || 'Full day';
+              const paid = String(order.paymentStatus || '').toLowerCase() === 'paid';
+              const address = paid && !['pending', 'cancelled', 'canceled'].includes(String(order.status || 'pending').toLowerCase()) ? formatAddress(order.eventLocation || order.address) : null;
+              const amount = artistEarningOf(order);
+              const timeText = order.eventTime || 'Full day';
+              const next = nextStepOf(order);
 
               return (
                 <article
                   key={order._id}
-                  className="rounded-2xl border border-[#EEF0F6] bg-white p-4 sm:p-5 hover:border-[#021d5c]/20 hover:shadow-sm transition"
+                  className="rounded-3xl border border-line bg-white p-4 sm:p-5 shadow-card hover:shadow-lift transition"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                      <div className="h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br from-[#021d5c] to-[#3d4db8] text-white flex items-center justify-center font-bold">
-                        {name.charAt(0).toUpperCase()}
+                    <Link to={`/artist/orders/${order._id}`} className="flex items-start gap-3.5 min-w-0 flex-1 group">
+                      <div className="h-12 w-12 shrink-0 rounded-2xl overflow-hidden">
+                        <PhotoOrInitials name={name} className="w-full h-full" textClass="text-base" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-bold text-slate-900 text-base truncate">{name}</h3>
+                          <h3 className="font-bold text-ink text-base truncate capitalize group-hover:text-brand-600">{String(name).toLowerCase()}</h3>
                           {category && (
                             <span className="inline-flex rounded-full bg-slate-100 text-slate-600 px-2 py-0.5 text-[11px] font-semibold">
                               {category}
@@ -370,14 +346,14 @@ export default function ArtistDashboard() {
                         <div className="mt-2.5 space-y-1">
                           {dateText && (
                             <div className="flex items-center text-sm text-slate-600">
-                              <Calendar className="w-3.5 h-3.5 mr-1.5 text-[#021d5c]/70 shrink-0" />
+                              <Calendar className="w-3.5 h-3.5 mr-1.5 text-ink/70 shrink-0" />
                               <span className="truncate">{dateText}</span>
                               {timeText ? <span className="text-slate-400 ml-1">· {timeText}</span> : null}
                             </div>
                           )}
                           {address && (
                             <div className="flex items-center text-sm text-slate-600">
-                              <MapPin className="w-3.5 h-3.5 mr-1.5 text-[#021d5c]/70 shrink-0" />
+                              <MapPin className="w-3.5 h-3.5 mr-1.5 text-ink/70 shrink-0" />
                               <span className="truncate">{address}</span>
                             </div>
                           )}
@@ -389,32 +365,32 @@ export default function ArtistDashboard() {
                           )}
                         </div>
                       </div>
-                    </div>
+                    </Link>
 
                     <div className="flex items-center justify-between sm:justify-end gap-4 sm:min-w-[220px] sm:pl-4 sm:border-l sm:border-slate-100">
                       <div className="sm:text-right">
                         <p className="text-[11px] uppercase tracking-wide text-slate-400 font-medium">
-                          Amount
+                          You earn
                         </p>
                         <p className="text-lg font-bold text-slate-900 tabular-nums">
                           {amount != null ? `₹${Number(amount).toLocaleString('en-IN')}` : '—'}
                         </p>
                       </div>
-                      <select
-                        value={order.status || 'pending'}
-                        onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                        disabled={updatingId === order._id || order.status === 'cancelled'}
-                        aria-label={`Update status for ${name}`}
-                        className={`text-xs capitalize px-3 py-2 rounded-full border font-semibold cursor-pointer outline-none focus:ring-2 focus:ring-[#021d5c]/20 disabled:cursor-not-allowed disabled:opacity-70 max-w-[148px] ${statusSelectClass(
-                          order.status
-                        )}`}
+                      <Link
+                        to={`/artist/orders/${order._id}`}
+                        aria-label={`Open booking from ${name}`}
+                        className="flex flex-col items-end gap-1"
                       >
-                        {STATUS_OPTIONS.map((status) => (
-                          <option key={status} value={status}>
-                            {formatStatus(status)}
-                          </option>
-                        ))}
-                      </select>
+                        <span className={`text-xs px-3 py-1.5 rounded-full border font-bold whitespace-nowrap ${statusSelectClass(order.status)}`}>
+                          {STATUS_LABEL[String(order.status || 'pending').toLowerCase()] || formatStatus(order.status)}
+                        </span>
+                        {next && !next.blocked && (
+                          <span className="inline-flex items-center gap-0.5 text-xs font-bold text-brand-600">
+                            {next.label}<ChevronRight className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                        {next?.blocked && <span className="text-[11px] text-slate-400">Awaiting payment</span>}
+                      </Link>
                     </div>
                   </div>
                 </article>

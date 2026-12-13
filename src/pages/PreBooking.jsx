@@ -3,8 +3,18 @@ import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore';
 import { getMethod, postMethod } from '../utils/apiService';
 import PageLoader, { InlineLoader } from '../components/PageLoader';
-import { Calendar, MapPin, CreditCard, ArrowLeft, Clock, User, Tag, X } from 'lucide-react';
+import { Calendar, MapPin, CreditCard, ArrowLeft, Clock } from 'lucide-react';
 import { SELECTED_COUPON_KEY } from './Coupons';
+import BookingPricing from './booking/BookingPricing';
+import { formatPrice } from '../utils/format';
+
+function readSavedCoupon() {
+  try {
+    return localStorage.getItem(SELECTED_COUPON_KEY) || '';
+  } catch {
+    return '';
+  }
+}
 
 function formatSlotDate(value) {
   if (!value) return '—';
@@ -49,7 +59,8 @@ export default function PreBooking() {
   const [loading, setLoading] = useState(true);
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [couponCode, setCouponCode] = useState(() => localStorage.getItem(SELECTED_COUPON_KEY) || '');
+  const [savedCoupon] = useState(readSavedCoupon);
+  const [quote, setQuote] = useState({ tip: 0, couponCode: null, total: null, ready: false });
   const [categoryDetails, setCategoryDetails] = useState(null);
 
   useEffect(() => {
@@ -229,9 +240,9 @@ export default function PreBooking() {
           slotId,
           address,
           artistFee: Number(artistFee),
-          tip: 0,
+          tip: quote.tip || 0,
           eventCategory: categoryId,
-          couponCode: couponCode.trim() ? couponCode.trim().toUpperCase() : null,
+          couponCode: quote.couponCode || null,
           eventTime: eventTime.trim(),
           durationHours: parseFloat(durationHours),
         },
@@ -251,7 +262,11 @@ export default function PreBooking() {
         throw new Error(data?.error || data?.message || 'Failed to initiate payment');
       }
 
-      localStorage.removeItem(SELECTED_COUPON_KEY);
+      try {
+        localStorage.removeItem(SELECTED_COUPON_KEY);
+      } catch {
+        /* storage unavailable */
+      }
 
       const razorpayOrderId =
         data?.razorpayOrderId ||
@@ -292,7 +307,7 @@ export default function PreBooking() {
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-3xl border border-[#EEF0F6] overflow-hidden">
+        <div className="bg-white rounded-3xl border border-line overflow-hidden">
           <PageLoader label="Loading booking…" />
         </div>
       </div>
@@ -309,23 +324,23 @@ export default function PreBooking() {
       <button
         type="button"
         onClick={() => navigate(artistBack)}
-        className="flex items-center text-gray-600 hover:text-gray-900 mb-6"
+        className="flex items-center text-gray-600 hover:text-ink mb-6"
       >
         <ArrowLeft className="w-5 h-5 mr-2" />
         Back
       </button>
 
-      <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-6 sm:p-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Complete booking</h1>
+      <div className="bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-1">Complete booking</h1>
         <p className="text-gray-600 mb-6">
           Book {artist?.name || 'artist'} · pay securely with Razorpay
         </p>
 
         {slot ? (
-          <div className="bg-[#F7F8FC] rounded-2xl p-4 mb-6 border border-[#EEF0F6]">
+          <div className="bg-surface rounded-2xl p-4 mb-6 border border-line">
             <div className="flex items-center mb-1">
-              <Calendar className="w-4 h-4 mr-2 text-[#4D55CC]" />
-              <span className="font-semibold text-gray-900 text-sm">
+              <Calendar className="w-4 h-4 mr-2 text-brand-600" />
+              <span className="font-semibold text-ink text-sm">
                 {formatSlotDate(slot.Date || slot.date)}
               </span>
             </div>
@@ -347,7 +362,7 @@ export default function PreBooking() {
               <select
                 value={selectedCategoryId || selectedCategory?._id || ''}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 {/* Ensure URL category appears even if not in artist.eventcategories yet */}
                 {selectedCategoryId &&
@@ -397,7 +412,7 @@ export default function PreBooking() {
               placeholder="e.g. 2:00 PM"
               value={eventTime}
               onChange={(e) => setEventTime(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
 
@@ -412,7 +427,7 @@ export default function PreBooking() {
               placeholder="e.g. 3"
               value={durationHours}
               onChange={(e) => setDurationHours(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
 
@@ -427,7 +442,7 @@ export default function PreBooking() {
                     key={a._id}
                     className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${
                       String(selectedAddressId) === String(a._id)
-                        ? 'border-[#4D55CC] bg-blue-50'
+                        ? 'border-brand-600 bg-blue-50'
                         : 'border-gray-200'
                     }`}
                   >
@@ -462,70 +477,29 @@ export default function PreBooking() {
                   if (e.target.value.trim()) setSelectedAddressId('');
                 }}
                 rows={3}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
-            <Link to="/account/addresses" className="text-xs text-[#4D55CC] font-semibold mt-2 inline-block">
+            <Link to="/account/addresses" className="text-xs text-brand-600 font-semibold mt-2 inline-block">
               Manage saved addresses
             </Link>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Coupon code</label>
-            <div className="relative">
-              <Tag className="absolute left-4 top-3.5 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Enter coupon code (optional)"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC] uppercase"
-              />
-              {couponCode && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCouponCode('');
-                    localStorage.removeItem(SELECTED_COUPON_KEY);
-                  }}
-                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            <Link to="/coupons" className="text-xs text-[#4D55CC] font-semibold mt-2 inline-block">
-              Browse available coupons
-            </Link>
-          </div>
-
-          <div className="bg-[#F7F8FC] rounded-2xl p-5 border border-[#EEF0F6]">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600 flex items-start text-sm">
-                <User className="w-4 h-4 mr-1.5 mt-0.5 shrink-0" />
-                <span>
-                  Artist fee
-                  {selectedCategory?.name ? (
-                    <span className="block text-xs text-slate-400 mt-0.5">
-                      {selectedCategory.name}
-                    </span>
-                  ) : null}
-                </span>
-              </span>
-              <span className="text-2xl font-bold text-gray-900 tabular-nums">
-                ₹{Number(artistFee || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 mt-2">
-              Final amount (fees/GST/discount) is calculated on the server at payment.
-            </p>
-          </div>
+          <BookingPricing
+            token={token}
+            artistId={artistId}
+            slotId={slot ? slotId : null}
+            categoryId={selectedCategoryId || selectedCategory?._id || categoryFromUrl}
+            artistFee={categoryLoading ? 0 : artistFee}
+            initialCoupon={savedCoupon}
+            onChange={setQuote}
+          />
 
           <button
             type="button"
             onClick={handleBooking}
-            disabled={submitting || !slot || categoryLoading}
-            className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-4 rounded-full font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+            disabled={submitting || !slot || categoryLoading || !quote.ready}
+            className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-4 rounded-full font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {submitting ? (
               <>
@@ -535,7 +509,7 @@ export default function PreBooking() {
             ) : (
               <>
                 <CreditCard className="w-5 h-5" />
-                Proceed to payment
+                {quote.ready && quote.total != null ? `Pay ${formatPrice(quote.total)}` : 'Proceed to payment'}
               </>
             )}
           </button>

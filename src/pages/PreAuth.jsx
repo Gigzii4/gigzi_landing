@@ -5,7 +5,7 @@ export default function PreAuth() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-hero flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         {/* Logo/Header */}
         <div className="text-center mb-12">
@@ -16,7 +16,7 @@ export default function PreAuth() {
         {/* Hire Artist Button */}
         <button
           onClick={() => navigate('/home')}
-          className="w-full mb-5 bg-gradient-to-r from-[#021d5c] via-[#06328c] to-[#4D55CC] text-white rounded-full p-6 shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 relative overflow-hidden group"
+          className="w-full mb-5 bg-hero text-white rounded-full p-6 shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 relative overflow-hidden group"
         >
           <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           <div className="flex items-center justify-between relative z-10">
@@ -36,20 +36,20 @@ export default function PreAuth() {
         {/* Be Artist Button */}
         <button
           onClick={() => navigate('/artist/signup')}
-          className="w-full mb-6 bg-white text-[#4D55CC] rounded-full p-6 shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 border-3 border-[#4D55CC] relative overflow-hidden group"
+          className="w-full mb-6 bg-white text-brand-600 rounded-full p-6 shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 border-3 border-brand-600 relative overflow-hidden group"
         >
-          <div className="absolute inset-0 bg-[#4D55CC]/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div className="absolute inset-0 bg-brand-600/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center">
-              <div className="w-14 h-14 bg-[#4D55CC] rounded-full flex items-center justify-center mr-4 shadow-lg">
+              <div className="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center mr-4 shadow-lg">
                 <Brush className="w-7 h-7 text-white" />
               </div>
               <div className="text-left">
-                <h3 className="text-xl font-bold mb-1 text-[#4D55CC]">Be Artist</h3>
-                <p className="text-[#6366F1] text-sm">Join as an artist and get bookings</p>
+                <h3 className="text-xl font-bold mb-1 text-brand-600">Be Artist</h3>
+                <p className="text-brand-500 text-sm">Join as an artist and get bookings</p>
               </div>
             </div>
-            <Star className="w-6 h-6 text-[#4D55CC]" />
+            <Star className="w-6 h-6 text-brand-600" />
           </div>
         </button>
 

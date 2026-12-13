@@ -99,6 +99,7 @@ export default function Account() {
       title: 'Support',
       items: [
         { icon: HelpCircle, label: 'Help & Support', path: '/support' },
+        { icon: FileText, label: 'My Support Tickets', path: '/support/tickets', hint: 'Requests & disputes' },
         { icon: Info, label: 'About Gigzi', path: '/about' },
         { icon: Lock, label: 'Privacy Policy', path: '/privacy' },
         { icon: FileText, label: 'Terms & Conditions', path: '/terms' },
@@ -109,7 +110,7 @@ export default function Account() {
   if (loading) {
     return (
       <div className="max-w-lg mx-auto px-4 py-20 text-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#021d5c]" />
+        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-700" />
         <p className="text-gray-500 mt-4">Loading...</p>
       </div>
     );
@@ -118,9 +119,9 @@ export default function Account() {
   const displayMobile = formatMobile(mobile);
 
   return (
-    <div className="bg-[#F7F8FC] min-h-[calc(100vh-4rem)] pb-10">
+    <div className="bg-surface min-h-[calc(100vh-4rem)] pb-10">
       {/* Hero — matches mobile Account */}
-      <div className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] pb-14">
+      <div className="bg-hero pb-14">
         <div className="max-w-lg mx-auto px-5 pt-6">
           <div className="flex items-center justify-between mb-4">
             <span className="text-white/70 text-sm font-medium tracking-wide uppercase">Gigzi</span>
@@ -161,7 +162,7 @@ export default function Account() {
 
       <div className="max-w-lg mx-auto px-5 -mt-9">
         {/* Order summary card */}
-        <div className="bg-white rounded-3xl px-2 py-4 flex shadow-lg shadow-[#021d5c]/10">
+        <div className="bg-white rounded-3xl px-2 py-4 flex shadow-lg shadow-brand-700/10">
           {[
             { label: 'Orders', value: userStats.totalOrders },
             { label: 'Pending', value: userStats.pendingOrders },
@@ -169,9 +170,9 @@ export default function Account() {
           ].map((stat, idx) => (
             <div
               key={stat.label}
-              className={`flex-1 text-center ${idx > 0 ? 'border-l border-[#EEF0F6]' : ''}`}
+              className={`flex-1 text-center ${idx > 0 ? 'border-l border-line' : ''}`}
             >
-              <p className="text-[#021d5c] text-xl font-bold">{stat.value}</p>
+              <p className="text-ink text-xl font-bold">{stat.value}</p>
               <p className="text-gray-500 text-xs mt-1 font-medium">{stat.label}</p>
             </div>
           ))}
@@ -179,7 +180,7 @@ export default function Account() {
 
         {/* Quick actions */}
         <div className="mt-7">
-          <h2 className="text-[#021d5c] text-base font-bold mb-3">Quick actions</h2>
+          <h2 className="text-ink text-base font-bold mb-3">Quick actions</h2>
           <div className="grid grid-cols-4 gap-2">
             {quickActions.map((action) => (
               <button
@@ -187,8 +188,8 @@ export default function Account() {
                 onClick={() => navigate(action.path)}
                 className="flex flex-col items-center"
               >
-                <div className="relative w-14 h-14 rounded-2xl bg-white border border-[#EEF0F6] flex items-center justify-center mb-2">
-                  <action.icon className="w-6 h-6 text-[#021d5c]" />
+                <div className="relative w-14 h-14 rounded-2xl bg-white border border-line flex items-center justify-center mb-2">
+                  <action.icon className="w-6 h-6 text-ink" />
                   {action.count > 0 ? (
                     <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
                       {action.count > 99 ? '99+' : action.count}
@@ -206,22 +207,22 @@ export default function Account() {
         {/* Menus */}
         {menuSections.map((section) => (
           <div key={section.title} className="mt-7">
-            <h2 className="text-[#021d5c] text-base font-bold mb-3">{section.title}</h2>
-            <div className="bg-white rounded-2xl border border-[#EEF0F6] overflow-hidden">
+            <h2 className="text-ink text-base font-bold mb-3">{section.title}</h2>
+            <div className="bg-white rounded-2xl border border-line overflow-hidden">
               {section.items.map((item, itemIndex) => (
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
                   className={`w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors text-left ${
-                    itemIndex !== section.items.length - 1 ? 'border-b border-[#EEF0F6]' : ''
+                    itemIndex !== section.items.length - 1 ? 'border-b border-line' : ''
                   }`}
                 >
                   <div className="flex items-center flex-1 min-w-0">
-                    <div className="w-10 h-10 bg-[#F3F5FB] rounded-xl flex items-center justify-center mr-3 shrink-0">
-                      <item.icon className="w-5 h-5 text-[#021d5c]" />
+                    <div className="w-10 h-10 bg-surface rounded-xl flex items-center justify-center mr-3 shrink-0">
+                      <item.icon className="w-5 h-5 text-ink" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold text-gray-900 text-sm">{item.label}</p>
+                      <p className="font-semibold text-ink text-sm">{item.label}</p>
                       {item.hint ? (
                         <p className="text-gray-400 text-xs mt-0.5 truncate">{item.hint}</p>
                       ) : null}

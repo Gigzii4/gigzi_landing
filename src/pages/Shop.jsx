@@ -106,7 +106,7 @@ export default function Shop() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Shop</h1>
+        <h1 className="text-3xl font-bold text-ink mb-2">Shop</h1>
         <p className="text-gray-600">Browse our collection of products</p>
       </div>
 
@@ -117,7 +117,7 @@ export default function Shop() {
           placeholder="Search products..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+          className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
         />
       </div>
 
@@ -130,11 +130,11 @@ export default function Shop() {
       ) : error ? (
         <div className="text-center py-20">
           <AlertCircle className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Couldn't load products</h3>
+          <h3 className="text-xl font-semibold text-ink mb-2">Couldn't load products</h3>
           <p className="text-gray-500 mb-4">{error}</p>
           <button
             onClick={fetchProducts}
-            className="bg-[#4D55CC] text-white px-6 py-2 rounded-full font-semibold hover:opacity-90"
+            className="bg-brand-600 text-white px-6 py-2 rounded-full font-semibold hover:opacity-90"
           >
             Retry
           </button>
@@ -142,7 +142,7 @@ export default function Shop() {
       ) : filteredProducts.length === 0 ? (
         <div className="text-center py-20">
           <ShoppingBag className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No products found</h3>
+          <h3 className="text-xl font-semibold text-ink mb-2">No products found</h3>
           <p className="text-gray-500">Check back later for new products!</p>
         </div>
       ) : (
@@ -175,7 +175,7 @@ export default function Shop() {
                   )}
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-1">{product.name}</h3>
+                  <h3 className="font-semibold text-ink mb-1">{product.name}</h3>
                   <div className="flex items-center mb-2">
                     <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                     <span className="text-sm text-gray-600 ml-1">
@@ -183,11 +183,11 @@ export default function Shop() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-lg font-bold text-gray-900">₹{product.price}</span>
+                    <span className="text-lg font-bold text-ink">₹{product.price}</span>
                     <button
                       onClick={() => handleAddToCart(product._id)}
                       disabled={!product.inStock || pendingCartId === product._id}
-                      className="bg-[#4D55CC] text-white px-4 py-2 rounded-full text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+                      className="bg-brand-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:opacity-90 disabled:opacity-50"
                     >
                       {pendingCartId === product._id ? 'Adding…' : 'Add to Cart'}
                     </button>

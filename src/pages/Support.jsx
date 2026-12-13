@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { getMethod, postMethod } from '../utils/apiService';
-import { ArrowLeft, HelpCircle, Mail, MessageCircle, Phone, Loader2 } from 'lucide-react';
+import { listTickets, createTicket } from '../utils/supportApi';
+import { ArrowLeft, HelpCircle, Mail, MessageCircle, Phone, Loader2, ChevronRight } from 'lucide-react';
 
 const CATEGORIES = ['general', 'technical', 'billing', 'booking', 'account', 'other'];
 
@@ -15,6 +15,7 @@ const STATUS_STYLES = {
 
 export default function Support() {
   const { token } = useAuthStore();
+  const navigate = useNavigate();
   const [tickets, setTickets] = useState([]);
   const [loadingTickets, setLoadingTickets] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -27,10 +28,8 @@ export default function Support() {
     }
     try {
       setLoadingTickets(true);
-      const response = await getMethod('/client/support/my-tickets', token);
-      // Backend response has the tickets payload under `message`, not `data`.
-      const list = response?.message?.tickets || response?.data?.tickets || [];
-      setTickets(Array.isArray(list) ? list : []);
+      const { tickets: list } = await listTickets(token, { limit: 3 });
+      setTickets(list);
     } catch (error) {
       console.error('Error fetching tickets:', error);
     } finally {
@@ -41,6 +40,13 @@ export default function Support() {
   useEffect(() => {
     fetchTickets();
   }, [fetchTickets]);
+
+  // "Raise a ticket" links elsewhere point at /support#new-ticket.
+  useEffect(() => {
+    if (window.location.hash === '#new-ticket') {
+      document.getElementById('new-ticket')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,39 +61,28 @@ export default function Support() {
 
     try {
       setSubmitting(true);
-      const response = await postMethod(
-        '/client/support/create',
-        {
-          subject: form.subject.trim(),
-          category: form.category,
-          message: form.message.trim(),
-        },
-        token
-      );
-
-      if (response?.error) {
-        alert(response.error);
-        return;
-      }
-      if (response?.success === false) {
-        alert(response?.error || response?.message || 'Failed to create ticket');
-        return;
-      }
-
-      alert('Support ticket created! Our team will get back to you soon.');
+      const ticket = await createTicket(token, {
+        subject: form.subject.trim(),
+        category: form.category,
+        message: form.message.trim(),
+      });
       setForm({ subject: '', category: 'general', message: '' });
-      fetchTickets();
+      if (ticket?._id) {
+        navigate(`/support/tickets/${ticket._id}`);
+      } else {
+        alert('Support ticket created! Our team will get back to you soon.');
+        fetchTickets();
+      }
     } catch (error) {
-      console.error('Error creating ticket:', error);
-      alert('Failed to create ticket');
+      alert(error.message || 'Failed to create ticket');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] text-white pb-8">
+    <div className="min-h-screen bg-surface">
+      <div className="bg-hero text-white pb-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           <Link to="/account" className="inline-flex items-center text-white/80 hover:text-white mb-6">
             <ArrowLeft className="w-5 h-5 mr-2" />
@@ -101,36 +96,36 @@ export default function Support() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-2xl p-6 shadow-sm">
-            <Mail className="w-8 h-8 text-[#4D55CC] mb-4" />
-            <h3 className="font-bold text-gray-900 mb-2">Email Support</h3>
+            <Mail className="w-8 h-8 text-brand-600 mb-4" />
+            <h3 className="font-bold text-ink mb-2">Email Support</h3>
             <p className="text-gray-600 text-sm mb-4">Send us an email and we'll get back to you</p>
-            <a href="mailto:support@gigzi.com" className="text-[#4D55CC] font-semibold">
-              support@gigzi.com
+            <a href="mailto:official@gigzi.in" className="text-brand-600 font-semibold">
+              official@gigzi.in
             </a>
           </div>
 
           <div className="bg-white rounded-2xl p-6 shadow-sm">
-            <Phone className="w-8 h-8 text-[#4D55CC] mb-4" />
-            <h3 className="font-bold text-gray-900 mb-2">Phone Support</h3>
+            <Phone className="w-8 h-8 text-brand-600 mb-4" />
+            <h3 className="font-bold text-ink mb-2">Phone Support</h3>
             <p className="text-gray-600 text-sm mb-4">Call us for immediate assistance</p>
-            <a href="tel:+917021910311" className="text-[#4D55CC] font-semibold">
+            <a href="tel:+917021910311" className="text-brand-600 font-semibold">
               +91 70219 10311
             </a>
           </div>
 
           <div className="bg-white rounded-2xl p-6 shadow-sm">
-            <MessageCircle className="w-8 h-8 text-[#4D55CC] mb-4" />
-            <h3 className="font-bold text-gray-900 mb-2">Raise a Ticket</h3>
+            <MessageCircle className="w-8 h-8 text-brand-600 mb-4" />
+            <h3 className="font-bold text-ink mb-2">Raise a Ticket</h3>
             <p className="text-gray-600 text-sm">Tell us your issue and our team will follow up</p>
           </div>
         </div>
 
         {/* Create ticket form */}
-        <div className="bg-white rounded-2xl shadow-sm p-6 mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Raise a Support Ticket</h2>
+        <div id="new-ticket" className="bg-white rounded-2xl shadow-sm p-6 mb-8 scroll-mt-20">
+          <h2 className="text-xl font-bold text-ink mb-4">Raise a Support Ticket</h2>
           {!token ? (
             <p className="text-gray-500 text-sm">
-              Please <Link to="/login" className="text-[#4D55CC] font-semibold">log in</Link> to raise a support ticket.
+              Please <Link to="/login" className="text-brand-600 font-semibold">log in</Link> to raise a support ticket.
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -141,7 +136,7 @@ export default function Support() {
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
                   placeholder="Briefly describe your issue"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               <div>
@@ -149,7 +144,7 @@ export default function Support() {
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -165,13 +160,13 @@ export default function Support() {
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   placeholder="Describe your issue in detail..."
                   rows={4}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-60 flex items-center"
+                className="bg-gradient-to-r from-brand-600 to-brand-500 text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-60 flex items-center"
               >
                 {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 {submitting ? 'Submitting…' : 'Submit Ticket'}
@@ -183,7 +178,12 @@ export default function Support() {
         {/* My tickets */}
         {token && (
           <div className="bg-white rounded-2xl shadow-sm p-6 mb-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">My Tickets</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-ink">My Tickets</h2>
+              <Link to="/support/tickets" className="inline-flex items-center text-sm font-semibold text-brand-600 hover:text-ink">
+                View all <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
             {loadingTickets ? (
               <div className="space-y-3">
                 {[...Array(2)].map((_, i) => (
@@ -195,9 +195,13 @@ export default function Support() {
             ) : (
               <div className="space-y-3">
                 {tickets.map((ticket) => (
-                  <div key={ticket._id} className="border border-gray-100 rounded-xl p-4">
+                  <Link
+                    key={ticket._id}
+                    to={`/support/tickets/${ticket._id}`}
+                    className="block border border-gray-100 rounded-xl p-4 hover:border-brand-600/30 hover:bg-surface/50 transition"
+                  >
                     <div className="flex items-center justify-between mb-1">
-                      <p className="font-semibold text-gray-900">{ticket.subject}</p>
+                      <p className="font-semibold text-ink">{ticket.subject}</p>
                       <span className={`text-xs px-2 py-1 rounded-full font-semibold ${STATUS_STYLES[ticket.status] || 'bg-gray-100 text-gray-700'}`}>
                         {(ticket.status || 'open').replace(/_/g, ' ')}
                       </span>
@@ -205,7 +209,7 @@ export default function Support() {
                     <p className="text-gray-500 text-xs">
                       #{ticket.ticketNumber} · {ticket.category} · {new Date(ticket.createdAt).toLocaleDateString()}
                     </p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -214,24 +218,24 @@ export default function Support() {
 
         <div className="bg-white rounded-2xl p-6 shadow-sm">
           <div className="flex items-center mb-4">
-            <HelpCircle className="w-6 h-6 text-[#4D55CC] mr-2" />
-            <h2 className="text-xl font-bold text-gray-900">Frequently Asked Questions</h2>
+            <HelpCircle className="w-6 h-6 text-brand-600 mr-2" />
+            <h2 className="text-xl font-bold text-ink">Frequently Asked Questions</h2>
           </div>
           <div className="space-y-4">
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">How do I book an artist?</h3>
+              <h3 className="font-semibold text-ink mb-2">How do I book an artist?</h3>
               <p className="text-gray-600 text-sm">
                 Browse artists on the home page, select an artist, choose a slot, and complete the booking process.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">How do I cancel a booking?</h3>
+              <h3 className="font-semibold text-ink mb-2">How do I cancel a booking?</h3>
               <p className="text-gray-600 text-sm">
                 Go to your Orders page, select the booking you want to cancel, and follow the cancellation process.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">What payment methods are accepted?</h3>
+              <h3 className="font-semibold text-ink mb-2">What payment methods are accepted?</h3>
               <p className="text-gray-600 text-sm">
                 We accept all major credit/debit cards, UPI, and net banking through Razorpay.
               </p>

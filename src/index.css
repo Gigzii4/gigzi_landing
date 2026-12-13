@@ -1,1 +1,97 @@
 @import "tailwindcss";
+
+/*
+ * Gigzi design tokens: "bold & vibrant".
+ * Deep ink/navy base, electric violet brand, hot-pink accent, sunny highlight.
+ * Use as Tailwind classes: bg-brand-600, text-ink, bg-accent, from-hero-1 …
+ */
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #0b0f2e;
+  --color-ink-soft: #4a5070;
+  --color-surface: #f6f5fb;
+  --color-line: #ebe9f5;
+
+  --color-brand-50: #f4f2ff;
+  --color-brand-100: #e9e5ff;
+  --color-brand-200: #d4ccff;
+  --color-brand-400: #8b78ff;
+  --color-brand-500: #6e56ff;
+  --color-brand-600: #5a3ff5;
+  --color-brand-700: #4630d1;
+  --color-brand-900: #021d5c;
+
+  --color-accent: #ff3d7f;
+  --color-accent-600: #e82a6c;
+  --color-accent-50: #fff0f5;
+
+  --color-sun: #ffb21e;
+  --color-sun-50: #fff7e6;
+
+  --color-mint: #12b886;
+
+  --color-hero-1: #070b2a;
+  --color-hero-2: #1b1470;
+  --color-hero-3: #5a3ff5;
+
+  --radius-4xl: 2rem;
+
+  --shadow-card: 0 1px 2px rgb(11 15 46 / 0.04), 0 8px 24px -12px rgb(11 15 46 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(11 15 46 / 0.05), 0 22px 40px -18px rgb(70 48 209 / 0.35);
+  --shadow-glow: 0 10px 30px -8px rgb(255 61 127 / 0.55);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-surface text-ink antialiased;
+    font-feature-settings: "ss01";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Signature hero: deep night-sky gradient with soft glowing blobs. */
+  .bg-hero {
+    background-color: var(--color-hero-1);
+    background-image:
+      radial-gradient(60% 80% at 85% 10%, rgb(255 61 127 / 0.35), transparent 60%),
+      radial-gradient(50% 70% at 10% 0%, rgb(110 86 255 / 0.45), transparent 60%),
+      radial-gradient(70% 60% at 50% 120%, rgb(90 63 245 / 0.55), transparent 70%),
+      linear-gradient(160deg, var(--color-hero-1) 0%, var(--color-hero-2) 55%, #2a1a9a 100%);
+  }
+  .text-gradient {
+    background-image: linear-gradient(90deg, #ffd166 0%, #ff7aa8 45%, #b9a8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { postMethod } from '../utils/apiService';
 import { useAuthStore } from '../store/authStore';
 import { ArrowLeft } from 'lucide-react';
+import { Logo } from '../components/ui/kit';
 import { jwtDecode } from 'jwt-decode';
 import {
   getApiBody,
@@ -136,33 +137,25 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] flex flex-col">
-      <div
-        className="pointer-events-none fixed inset-0 -z-10"
-        style={{
-          background:
-            'linear-gradient(180deg, #021d5c 0%, #06328c 28%, #F4F6FB 28%)',
-        }}
-      />
-
-      <header className="px-5 pt-5 pb-2">
+    <div className="min-h-screen bg-hero flex flex-col">
+      <header className="px-5 pt-5 pb-2 flex items-center justify-between max-w-md w-full mx-auto">
         <button
           type="button"
           onClick={() => {
             if (window.history.length > 1) navigate(-1);
             else navigate('/home');
           }}
-          className="inline-flex items-center text-white/90 hover:text-white text-sm font-medium"
+          className="glass inline-flex items-center rounded-full pl-2.5 pr-4 py-1.5 text-white/90 hover:bg-white/20 text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4 mr-1.5" />
           Back
         </button>
+        <Logo />
       </header>
 
-      <main className="flex-1 flex items-start justify-center px-4 pb-10 pt-4">
-        <div className="w-full max-w-sm bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-6 sm:p-8">
-          <p className="text-2xl font-extrabold text-[#021d5c] tracking-tight mb-1">Gigzi</p>
-          <h1 className="text-xl font-bold text-gray-900 mb-1">{copy.title}</h1>
+      <main className="flex-1 flex items-start sm:items-center justify-center px-4 pb-10 pt-6">
+        <div className="w-full max-w-sm bg-white rounded-4xl shadow-2xl shadow-black/30 p-6 sm:p-8">
+          <h1 className="text-2xl font-extrabold text-ink mb-1">{copy.title}</h1>
           <p className="text-sm text-gray-500 mb-7 leading-relaxed">{copy.subtitle}</p>
 
           <div className="space-y-4">
@@ -170,7 +163,7 @@ export default function Login() {
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                 Mobile
               </label>
-              <div className="flex items-center rounded-2xl border border-gray-200 bg-[#F7F8FC] focus-within:border-[#4D55CC] focus-within:ring-2 focus-within:ring-[#4D55CC]/20">
+              <div className="flex items-center rounded-2xl border border-gray-200 bg-surface focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/20">
                 <span className="pl-4 text-sm font-medium text-gray-500">+91</span>
                 <input
                   type="tel"
@@ -179,7 +172,7 @@ export default function Login() {
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   maxLength={10}
-                  className="w-full px-3 py-3.5 bg-transparent border-0 rounded-2xl focus:outline-none text-gray-900"
+                  className="w-full px-3 py-3.5 bg-transparent border-0 rounded-2xl focus:outline-none text-ink"
                 />
               </div>
               <p className="mt-1.5 text-xs text-gray-400">OTP via WhatsApp</p>
@@ -195,7 +188,7 @@ export default function Login() {
                     type="button"
                     onClick={sendOtp}
                     disabled={otpLoading || mobile.length !== 10}
-                    className="text-xs font-semibold text-[#4D55CC] disabled:text-gray-300"
+                    className="text-xs font-semibold text-brand-600 disabled:text-gray-300"
                   >
                     {otpLoading ? 'Sending…' : 'Resend'}
                   </button>
@@ -207,7 +200,7 @@ export default function Login() {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   maxLength={6}
-                  className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 bg-[#F7F8FC] focus:outline-none focus:border-[#4D55CC] focus:ring-2 focus:ring-[#4D55CC]/20 text-center text-xl font-semibold tracking-[0.35em] text-gray-900"
+                  className="w-full px-4 py-3.5 rounded-2xl border border-gray-200 bg-surface focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 text-center text-xl font-semibold tracking-[0.35em] text-ink"
                 />
               </div>
             ) : null}
@@ -217,7 +210,7 @@ export default function Login() {
                 type="button"
                 onClick={sendOtp}
                 disabled={otpLoading || mobile.length !== 10}
-                className="w-full bg-[#021d5c] text-white py-3.5 rounded-full font-semibold hover:bg-[#032a7a] disabled:opacity-40 transition"
+                className="w-full bg-accent text-white py-3.5 rounded-full font-bold shadow-glow hover:bg-accent-600 disabled:opacity-40 disabled:shadow-none transition"
               >
                 {otpLoading ? 'Sending…' : 'Send OTP'}
               </button>
@@ -226,23 +219,23 @@ export default function Login() {
                 type="button"
                 onClick={handleLogin}
                 disabled={loading || otp.length !== 6}
-                className="w-full bg-[#021d5c] text-white py-3.5 rounded-full font-semibold hover:bg-[#032a7a] disabled:opacity-40 transition"
+                className="w-full bg-accent text-white py-3.5 rounded-full font-bold shadow-glow hover:bg-accent-600 disabled:opacity-40 disabled:shadow-none transition"
               >
                 {loading ? 'Signing in…' : copy.cta}
               </button>
             )}
           </div>
 
-          <div className="mt-8 pt-5 border-t border-[#EEF0F6] space-y-2.5 text-center text-sm text-gray-500">
+          <div className="mt-8 pt-5 border-t border-line space-y-2.5 text-center text-sm text-gray-500">
             <p>
               New here?{' '}
-              <Link to="/signup" className="text-[#021d5c] font-semibold hover:underline">
+              <Link to="/signup" className="text-ink font-semibold hover:underline">
                 Sign up
               </Link>
             </p>
             <p>
               Artist?{' '}
-              <Link to="/artist/login" className="text-[#021d5c] font-semibold hover:underline">
+              <Link to="/artist/login" className="text-ink font-semibold hover:underline">
                 Artist login
               </Link>
             </p>

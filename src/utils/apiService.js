@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'https://gigzi-gigzi.vercel.app';
+export const API_BASE_URL = BASE_URL;
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,

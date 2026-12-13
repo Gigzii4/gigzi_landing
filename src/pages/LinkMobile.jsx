@@ -122,24 +122,24 @@ export default function LinkMobile() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-hero flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8">
         <Link
           to={role === 'artist' ? '/artist/login' : '/login'}
-          className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-6"
+          className="inline-flex items-center text-gray-600 hover:text-ink mb-6"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back
         </Link>
 
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{title}</h1>
+        <h1 className="text-3xl font-bold text-ink mb-2">{title}</h1>
         <p className="text-gray-600 mb-6 text-sm leading-relaxed">
           Already registered with email? Add your WhatsApp number to keep the same account
           and login with OTP.
         </p>
 
-        <div className="bg-[#EEF6FF] border border-[#D6E6FF] rounded-2xl px-4 py-3 mb-6">
-          <p className="text-[#021d5c] text-sm leading-5">
+        <div className="bg-surface border border-[#D6E6FF] rounded-2xl px-4 py-3 mb-6">
+          <p className="text-ink text-sm leading-5">
             Use the same email from your old Gigzi account. We’ll send a WhatsApp OTP to
             confirm your new mobile.
           </p>
@@ -157,7 +157,7 @@ export default function LinkMobile() {
               value={email}
               disabled={otpSent}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC] disabled:bg-gray-50"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600 disabled:bg-gray-50"
             />
           </div>
 
@@ -166,7 +166,7 @@ export default function LinkMobile() {
               <Phone className="w-4 h-4 mr-2" />
               WhatsApp mobile
             </label>
-            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#4D55CC]">
+            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-brand-600">
               <span className="pl-4 text-gray-500">+91</span>
               <input
                 type="tel"
@@ -186,7 +186,7 @@ export default function LinkMobile() {
             <button
               onClick={sendOtp}
               disabled={otpLoading || mobile.length !== 10 || !email}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+              className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {otpLoading ? 'Sending OTP...' : 'Send WhatsApp OTP'}
             </button>
@@ -201,7 +201,7 @@ export default function LinkMobile() {
                   <button
                     onClick={sendOtp}
                     disabled={otpLoading}
-                    className="text-xs text-[#4D55CC] font-semibold"
+                    className="text-xs text-brand-600 font-semibold"
                   >
                     {otpLoading ? 'Sending...' : 'Resend'}
                   </button>
@@ -213,14 +213,14 @@ export default function LinkMobile() {
                   value={otp}
                   maxLength={6}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl text-center text-xl tracking-[0.3em] font-bold focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl text-center text-xl tracking-[0.3em] font-bold focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
 
               <button
                 onClick={handleLink}
                 disabled={loading || otp.length !== 6}
-                className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+                className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
               >
                 {loading ? 'Linking...' : 'Verify & link mobile'}
               </button>

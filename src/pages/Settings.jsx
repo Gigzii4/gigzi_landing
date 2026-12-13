@@ -80,8 +80,8 @@ export default function Settings() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] text-white pb-8">
+    <div className="min-h-screen bg-surface">
+      <div className="bg-hero text-white pb-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           <Link to="/account" className="inline-flex items-center text-white/80 hover:text-white mb-6">
             <ArrowLeft className="w-5 h-5 mr-2" />
@@ -95,7 +95,7 @@ export default function Settings() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {settingsSections.map((section, sectionIndex) => (
           <div key={sectionIndex} className="mb-8">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">{section.title}</h2>
+            <h2 className="text-lg font-bold text-ink mb-4">{section.title}</h2>
             <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
               {section.items.map((item, itemIndex) => (
                 <div
@@ -106,10 +106,10 @@ export default function Settings() {
                 >
                   <div className="flex items-center flex-1">
                     <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center mr-3">
-                      <item.icon className="w-5 h-5 text-[#4D55CC]" />
+                      <item.icon className="w-5 h-5 text-brand-600" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{item.label}</p>
+                      <p className="font-semibold text-ink">{item.label}</p>
                       <p className="text-sm text-gray-500">{item.description}</p>
                     </div>
                   </div>
@@ -117,7 +117,7 @@ export default function Settings() {
                     <button
                       onClick={item.action}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        item.value ? 'bg-[#4D55CC]' : 'bg-gray-300'
+                        item.value ? 'bg-brand-600' : 'bg-gray-300'
                       }`}
                     >
                       <span
@@ -143,7 +143,7 @@ export default function Settings() {
         <div className="bg-white rounded-2xl shadow-sm p-4 mb-8">
           <div className="p-4 border-b border-gray-100">
             <p className="text-gray-500 text-xs mb-1">App Version</p>
-            <p className="font-semibold text-gray-900">1.0.0</p>
+            <p className="font-semibold text-ink">1.0.0</p>
           </div>
         </div>
 

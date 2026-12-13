@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Layout/Navbar";
+import BottomNav from "./components/Layout/BottomNav";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Landing from "./components/Landing";
 import PreAuth from "./pages/PreAuth";
@@ -20,6 +21,15 @@ import ArtistDashboard from "./pages/artist/Dashboard";
 import ArtistPortfolio from "./pages/artist/Portfolio";
 import ArtistSlots from "./pages/artist/Slots";
 import ArtistWallet from "./pages/artist/Wallet";
+import ArtistHub from "./pages/artist/ArtistHub";
+import ArtistOrderDetails from "./pages/artist/ArtistOrderDetails";
+import Analytics from "./pages/artist/Analytics";
+import Reviews from "./pages/artist/Reviews";
+import Inventory from "./pages/artist/Inventory";
+import EditProfile from "./pages/artist/EditProfile";
+import ArtistOnboarding from "./pages/artist/onboarding/ArtistOnboarding";
+import PendingVerification from "./pages/artist/PendingVerification";
+import ArtistGate from "./components/ArtistGate";
 import Settings from "./pages/Settings";
 import Addresses from "./pages/Addresses";
 import Profile from "./pages/Profile";
@@ -34,16 +44,33 @@ import Success from "./components/Success";
 import Privacy from "./components/Privacy";
 import TrackOrder from "./pages/TrackOrder";
 import PaymentFailed from "./pages/PaymentFailed";
+import MyTickets from "./pages/support/MyTickets";
+import TicketDetails from "./pages/support/TicketDetails";
+import { InstallBanner } from "./pwa/InstallApp";
+import UpdatePrompt from "./pwa/UpdatePrompt";
 import BirthdayComebackPlan from "./components/Yash";
 import BirthdaySurprise from "./components/Yash";
 import Birthday3D from "./components/Yash";
 
 function AppLayout({ children }) {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
-      <main>{children}</main>
+      {/* bottom padding keeps content clear of the phone tab bar */}
+      <main className="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
+      <BottomNav />
     </div>
+  );
+}
+
+/** Artist-only page: logged-in artist, onboarded + verified (ArtistGate), standard layout. */
+function artistPage(element) {
+  return (
+    <ProtectedRoute requireRole="artist">
+      <ArtistGate>
+        <AppLayout>{element}</AppLayout>
+      </ArtistGate>
+    </ProtectedRoute>
   );
 }
 
@@ -52,6 +79,8 @@ function App() {
 
   return (
     <BrowserRouter>
+      <UpdatePrompt />
+      <InstallBanner />
       <Routes>
         <Route 
           path="/" 
@@ -135,12 +164,32 @@ function App() {
         />
         
         <Route
+          path="/artist/onboarding"
+          element={
+            <ProtectedRoute requireRole="artist">
+              <ArtistOnboarding />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/artist/pending"
+          element={
+            <ProtectedRoute requireRole="artist">
+              <PendingVerification />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/artist/dashboard"
           element={
             <ProtectedRoute requireRole="artist">
-              <AppLayout>
-                <ArtistDashboard />
-              </AppLayout>
+              <ArtistGate>
+                <AppLayout>
+                  <ArtistDashboard />
+                </AppLayout>
+              </ArtistGate>
             </ProtectedRoute>
           }
         />
@@ -160,9 +209,11 @@ function App() {
           path="/artist/slots"
           element={
             <ProtectedRoute requireRole="artist">
-              <AppLayout>
-                <ArtistSlots />
-              </AppLayout>
+              <ArtistGate>
+                <AppLayout>
+                  <ArtistSlots />
+                </AppLayout>
+              </ArtistGate>
             </ProtectedRoute>
           }
         />
@@ -171,12 +222,22 @@ function App() {
           path="/artist/wallet"
           element={
             <ProtectedRoute requireRole="artist">
-              <AppLayout>
-                <ArtistWallet />
-              </AppLayout>
+              <ArtistGate>
+                <AppLayout>
+                  <ArtistWallet />
+                </AppLayout>
+              </ArtistGate>
             </ProtectedRoute>
           }
         />
+
+        <Route path="/artist/profile" element={artistPage(<ArtistHub />)} />
+        <Route path="/artist/orders/:id" element={artistPage(<ArtistOrderDetails />)} />
+        <Route path="/artist/analytics" element={artistPage(<Analytics />)} />
+        <Route path="/artist/reviews" element={artistPage(<Reviews />)} />
+        <Route path="/artist/inventory" element={artistPage(<Inventory />)} />
+        <Route path="/artist/edit-profile" element={artistPage(<EditProfile />)} />
+        <Route path="/artist/notifications" element={artistPage(<Notifications />)} />
 
         <Route
           path="/artist/:id"
@@ -264,6 +325,28 @@ function App() {
           }
         />
         
+        <Route
+          path="/support/tickets"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <MyTickets />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/support/tickets/:ticketId"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <TicketDetails />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="/about"
           element={

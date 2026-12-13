@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { waitForPaid } from '../utils/paymentStatus';
 
 export default function Success() {
   const [params] = useSearchParams();
@@ -16,6 +17,24 @@ export default function Success() {
       const payment_id = params.get('payment_id');
       const order_id = params.get('order_id');
       const signature = params.get('signature');
+
+      // The pay page already verified (or confirmed the order is paid): just double-check the
+      // status instead of calling verifyPayment a second time.
+      if (params.get('verified') === '1' && order_id) {
+        const paid = await waitForPaid(order_id, { attempts: 3, intervalMs: 1500 });
+        setOk(paid);
+        setStatus(
+          paid
+            ? 'Payment successful! Your booking is confirmed.'
+            : 'We are still confirming your payment. Check your orders in a minute, or contact support if money was deducted.'
+        );
+        if (paid) {
+          window.ReactNativeWebView?.postMessage(
+            JSON.stringify({ type: 'payment-status', status: 'success' })
+          );
+        }
+        return;
+      }
 
       // Mobile WebView often already verified; still confirm when we have params + token
       if (!payment_id || !order_id || !signature) {
@@ -94,33 +113,33 @@ export default function Success() {
   }, [params, serverURL, token]);
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center px-4">
-      <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-8 max-w-md w-full text-center">
+    <div className="min-h-screen bg-surface flex items-center justify-center px-4">
+      <div className="bg-white rounded-3xl border border-line shadow-sm p-8 max-w-md w-full text-center">
         {ok == null ? (
-          <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-[#021d5c] mb-4" />
+          <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-brand-700 mb-4" />
         ) : ok ? (
           <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto mb-4" />
         ) : (
           <AlertCircle className="w-14 h-14 text-rose-500 mx-auto mb-4" />
         )}
-        <h1 className="text-xl font-bold text-gray-900 mb-2">{status}</h1>
+        <h1 className="text-xl font-bold text-ink mb-2">{status}</h1>
         <div className="flex flex-col gap-2 mt-6">
           {token ? (
             <Link
               to="/orders"
-              className="bg-[#021d5c] text-white py-3 rounded-full font-semibold text-sm"
+              className="bg-brand-600 text-white py-3 rounded-full font-semibold text-sm"
             >
               View my orders
             </Link>
           ) : (
             <Link
               to="/login"
-              className="bg-[#021d5c] text-white py-3 rounded-full font-semibold text-sm"
+              className="bg-brand-600 text-white py-3 rounded-full font-semibold text-sm"
             >
               Login
             </Link>
           )}
-          <Link to="/home" className="text-[#4D55CC] text-sm font-semibold py-2">
+          <Link to="/home" className="text-brand-600 text-sm font-semibold py-2">
             Go home
           </Link>
         </div>
