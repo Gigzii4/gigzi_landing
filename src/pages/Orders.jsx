@@ -98,18 +98,18 @@ function OrderCard({ order, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(order._id)}
-      className="w-full text-left group bg-white rounded-3xl border border-[#EEF0F6] shadow-sm hover:shadow-md hover:border-[#021d5c]/15 transition overflow-hidden"
+      className="w-full text-left group bg-white rounded-3xl border border-line shadow-sm hover:shadow-md hover:border-brand-700/15 transition overflow-hidden"
     >
       <div className="p-5 sm:p-6">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#021d5c] to-[#3d4db8] text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-sm">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-sm">
             {initial}
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-lg font-bold text-slate-900 truncate group-hover:text-[#021d5c] transition">
+                <h3 className="text-lg font-bold text-slate-900 truncate group-hover:text-ink transition">
                   {name}
                 </h3>
                 {category && (
@@ -128,19 +128,19 @@ function OrderCard({ order, onOpen }) {
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {dateText && (
                 <div className="flex items-center text-sm text-slate-600">
-                  <Calendar className="w-4 h-4 mr-2 text-[#021d5c]/70 shrink-0" />
+                  <Calendar className="w-4 h-4 mr-2 text-ink/70 shrink-0" />
                   <span className="truncate">{dateText}</span>
                 </div>
               )}
               {timeText && (
                 <div className="flex items-center text-sm text-slate-600">
-                  <Clock className="w-4 h-4 mr-2 text-[#021d5c]/70 shrink-0" />
+                  <Clock className="w-4 h-4 mr-2 text-ink/70 shrink-0" />
                   <span className="truncate">{timeText}</span>
                 </div>
               )}
               {address && (
                 <div className="flex items-center text-sm text-slate-600 sm:col-span-2">
-                  <MapPin className="w-4 h-4 mr-2 text-[#021d5c]/70 shrink-0" />
+                  <MapPin className="w-4 h-4 mr-2 text-ink/70 shrink-0" />
                   <span className="truncate">{address}</span>
                 </div>
               )}
@@ -157,7 +157,7 @@ function OrderCard({ order, onOpen }) {
               {amount != null ? `₹${Number(amount).toLocaleString('en-IN')}` : '—'}
             </p>
           </div>
-          <span className="inline-flex items-center text-sm font-semibold text-[#021d5c] group-hover:gap-2 transition-all">
+          <span className="inline-flex items-center text-sm font-semibold text-ink group-hover:gap-2 transition-all">
             View details
             <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition" />
           </span>
@@ -228,9 +228,9 @@ export default function Orders() {
   }, [orders, filter, query]);
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB]">
+    <div className="min-h-screen bg-surface">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] text-white">
+      <section className="relative overflow-hidden bg-hero text-white">
         <div
           className="pointer-events-none absolute inset-0 opacity-30"
           style={{
@@ -271,7 +271,7 @@ export default function Orders() {
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-5 pb-14 relative z-10">
         {/* Search + filters */}
-        <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-3 sm:p-4 mb-4">
+        <div className="bg-white rounded-3xl border border-line shadow-sm p-3 sm:p-4 mb-4">
           <div className="relative mb-3">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -279,7 +279,7 @@ export default function Orders() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by artist, category, or order ID"
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#021d5c]/20 focus:border-[#021d5c]/30"
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700/30"
             />
           </div>
 
@@ -294,7 +294,7 @@ export default function Orders() {
                   onClick={() => setFilter(f.key)}
                   className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
                     active
-                      ? 'bg-[#021d5c] text-white shadow-sm'
+                      ? 'bg-brand-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
                   }`}
                 >
@@ -317,14 +317,14 @@ export default function Orders() {
             {[...Array(3)].map((_, i) => (
               <div
                 key={i}
-                className="h-40 rounded-3xl bg-white border border-[#EEF0F6] animate-pulse"
+                className="h-40 rounded-3xl bg-white border border-line animate-pulse"
               />
             ))}
           </div>
         ) : orders.length === 0 ? (
-          <div className="text-center py-16 px-6 bg-white rounded-3xl border border-[#EEF0F6] shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-[#021d5c]/8 flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="w-8 h-8 text-[#021d5c]" />
+          <div className="text-center py-16 px-6 bg-white rounded-3xl border border-line shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-brand-600/8 flex items-center justify-center mx-auto mb-4">
+              <Sparkles className="w-8 h-8 text-ink" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-2">No bookings yet</h3>
             <p className="text-slate-500 text-sm mb-6 max-w-sm mx-auto">
@@ -332,13 +332,13 @@ export default function Orders() {
             </p>
             <Link
               to="/home"
-              className="inline-flex items-center justify-center bg-[#021d5c] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
+              className="inline-flex items-center justify-center bg-brand-600 text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
             >
               Browse artists
             </Link>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-14 px-6 bg-white rounded-3xl border border-[#EEF0F6] shadow-sm">
+          <div className="text-center py-14 px-6 bg-white rounded-3xl border border-line shadow-sm">
             <Package className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-slate-900 mb-1">No matches</h3>
             <p className="text-slate-500 text-sm mb-4">
@@ -350,7 +350,7 @@ export default function Orders() {
                 setFilter('all');
                 setQuery('');
               }}
-              className="text-[#021d5c] font-semibold text-sm hover:underline"
+              className="text-ink font-semibold text-sm hover:underline"
             >
               Reset filters
             </button>

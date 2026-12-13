@@ -113,8 +113,8 @@ export default function ArtistSlots() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#F5F6FA]">
-      <header className="bg-gradient-to-r from-[#021d5c] to-[#3d4db8] text-white">
+    <div className="min-h-[calc(100vh-4rem)] bg-surface">
+      <header className="bg-hero text-white">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 pb-10">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Availability</h1>
           <p className="text-white/75 text-sm mt-1">
@@ -145,11 +145,11 @@ export default function ArtistSlots() {
         {loading ? (
           <div className="space-y-3">
             {[...Array(7)].map((_, i) => (
-              <div key={i} className="h-16 rounded-2xl bg-white border border-[#EEF0F6] animate-pulse" />
+              <div key={i} className="h-16 rounded-2xl bg-white border border-line animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-[#EEF0F6] shadow-sm overflow-hidden divide-y divide-slate-100">
+          <div className="bg-white rounded-2xl border border-line shadow-sm overflow-hidden divide-y divide-slate-100">
             {next7Days.map((date) => {
               const slot = getDaySlot(date);
               const booked = isBooked(slot);

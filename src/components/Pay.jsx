@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
+import { waitForPaid } from '../utils/paymentStatus';
 
 function digitsOnly(value) {
   return String(value || '').replace(/\D/g, '');
@@ -39,10 +40,21 @@ function Pay() {
     import.meta.env.VITE_RAZORPAY_KEY_TEST ||
     import.meta.env.VITE_RAZORPAY_KEY;
 
+  // The mobile app's WebView listens for these messages — keep their shape unchanged.
   const send = (data) => {
     if (window.ReactNativeWebView) {
       window.ReactNativeWebView.postMessage(JSON.stringify(data));
     }
+  };
+
+  const goFailed = (reason) => {
+    const q = new URLSearchParams({ reason });
+    if (id) q.set('orderId', id);
+    window.location.href = `/failed?${q.toString()}`;
+  };
+
+  const goSuccess = (params) => {
+    window.location.href = `/success?${new URLSearchParams(params).toString()}`;
   };
 
   useEffect(() => {
@@ -129,25 +141,38 @@ function Pay() {
                 );
               }
 
-              const q = new URLSearchParams({
+              goSuccess({
                 payment_id: response.razorpay_payment_id || '',
                 order_id: response.razorpay_order_id || '',
                 signature: response.razorpay_signature || '',
+                ...(token ? { verified: '1' } : {}),
               });
-              window.location.href = `/success?${q.toString()}`;
             } catch (err) {
               console.error('Verify error:', err);
+              // Money may have been captured even though this call failed — check before saying "failed".
+              setMessage('Confirming your payment…');
+              if (await waitForPaid(response.razorpay_order_id || id)) {
+                goSuccess({ order_id: response.razorpay_order_id || id, verified: '1' });
+                return;
+              }
               const msg =
                 err.response?.data?.error || err.message || 'Payment verification failed';
               send({ type: 'payment-status', status: 'failed', error: msg });
-              window.location.href = `/failed?reason=${encodeURIComponent(msg)}`;
+              goFailed(msg);
             }
           },
           modal: {
-            ondismiss: function () {
+            ondismiss: async function () {
+              // A UPI app payment can complete while the modal is dismissed — check once more.
+              setMessage('Checking payment status…');
+              if (await waitForPaid(id, { attempts: 2, intervalMs: 1500 })) {
+                send({ type: 'payment-status', status: 'success' });
+                goSuccess({ order_id: id, verified: '1' });
+                return;
+              }
               send({ type: 'payment-status', status: 'failed', error: 'Payment cancelled' });
               setMessage('Payment cancelled');
-              window.location.href = `/failed?reason=${encodeURIComponent('Payment cancelled')}`;
+              goFailed('Payment cancelled');
             },
           },
           theme: { color: '#4D55CC' },
@@ -161,13 +186,20 @@ function Pay() {
         rzp.on('payment.failed', function (response) {
           const err = response?.error?.description || 'Payment failed';
           send({ type: 'payment-status', status: 'failed', error: response.error });
-          window.location.href = `/failed?reason=${encodeURIComponent(err)}`;
+          goFailed(err);
         });
         rzp.open();
       } catch (err) {
         console.error('Payment initialization error:', err);
         const errorMessage =
           err.response?.data?.error || err.message || 'Failed to initialize payment';
+        // Re-opening the pay link of an order that's already paid (e.g. "Try again" after a
+        // payment that actually went through) should show the confirmation, not an error.
+        if (/already paid/i.test(errorMessage)) {
+          send({ type: 'payment-status', status: 'success' });
+          goSuccess({ order_id: id, verified: '1' });
+          return;
+        }
         send({ type: 'payment-status', status: 'failed', error: errorMessage });
         if (!cancelled) setMessage(errorMessage);
       }
@@ -180,9 +212,9 @@ function Pay() {
   }, [id, api, razorpayKeyEnv, token, authUser, urlContact, urlName, urlEmail]);
 
   return (
-    <div className="flex flex-col justify-center items-center h-screen bg-[#F4F6FB] px-4">
-      <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-8 max-w-md w-full text-center">
-        <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-[#021d5c] mb-4" />
+    <div className="flex flex-col justify-center items-center h-screen bg-surface px-4">
+      <div className="bg-white rounded-3xl border border-line shadow-sm p-8 max-w-md w-full text-center">
+        <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-brand-700 mb-4" />
         <p className="text-gray-800 font-semibold">{message}</p>
         <p className="text-gray-400 text-xs mt-3">Do not close this window</p>
       </div>

@@ -93,8 +93,8 @@ export default function TrackOrder() {
   }, [id, token]);
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB]">
-      <header className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] text-white">
+    <div className="min-h-screen bg-surface">
+      <header className="bg-hero text-white">
         <div className="max-w-lg mx-auto px-4 pt-8 pb-16">
           <Link to="/" className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm mb-6">
             <span className="font-bold tracking-wide uppercase text-white">Gigzi</span>
@@ -109,27 +109,27 @@ export default function TrackOrder() {
 
       <main className="max-w-lg mx-auto px-4 -mt-10 pb-16 relative z-10">
         {loading ? (
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-lg p-10 text-center">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-[#021d5c]" />
+          <div className="bg-white rounded-3xl border border-line shadow-lg p-10 text-center">
+            <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-brand-700" />
             <p className="text-gray-500 text-sm mt-4">Loading booking…</p>
           </div>
         ) : error ? (
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-lg p-8 text-center">
+          <div className="bg-white rounded-3xl border border-line shadow-lg p-8 text-center">
             <div className="w-14 h-14 rounded-full bg-rose-50 flex items-center justify-center mx-auto mb-4">
               <AlertCircle className="w-7 h-7 text-rose-500" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900 mb-2">Can&apos;t open booking</h2>
+            <h2 className="text-lg font-bold text-ink mb-2">Can&apos;t open booking</h2>
             <p className="text-gray-500 text-sm mb-6">{error}</p>
             <Link
               to="/login"
-              className="inline-flex bg-[#021d5c] text-white px-5 py-2.5 rounded-full text-sm font-semibold"
+              className="inline-flex bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold"
             >
               Login to Gigzi
             </Link>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-lg p-5">
+            <div className="bg-white rounded-3xl border border-line shadow-lg p-5">
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
                   <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Status</p>
@@ -154,14 +154,14 @@ export default function TrackOrder() {
               </div>
 
               {order.category?.name ? (
-                <div className="flex items-center gap-2 text-sm text-[#021d5c] font-semibold mb-4">
+                <div className="flex items-center gap-2 text-sm text-ink font-semibold mb-4">
                   <Sparkles className="w-4 h-4" />
                   {order.category.name}
                 </div>
               ) : null}
 
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#F7F8FC] border border-[#EEF0F6]">
-                <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#021d5c] shrink-0">
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-surface border border-line">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-brand-600 shrink-0">
                   {order.artist?.photo && !photoFailed ? (
                     <img
                       src={order.artist.photo}
@@ -177,7 +177,7 @@ export default function TrackOrder() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-gray-400 font-medium">Artist</p>
-                  <p className="font-bold text-gray-900 truncate">{order.artist?.name || '—'}</p>
+                  <p className="font-bold text-ink truncate">{order.artist?.name || '—'}</p>
                   {order.artist?.city ? (
                     <p className="text-xs text-gray-500 mt-0.5">{order.artist.city}</p>
                   ) : null}
@@ -185,8 +185,8 @@ export default function TrackOrder() {
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 space-y-4">
-              <h2 className="text-sm font-bold text-[#021d5c] uppercase tracking-wide">
+            <div className="bg-white rounded-3xl border border-line shadow-sm p-5 space-y-4">
+              <h2 className="text-sm font-bold text-ink uppercase tracking-wide">
                 Event details
               </h2>
 
@@ -230,13 +230,13 @@ export default function TrackOrder() {
               />
             </div>
 
-            <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm p-5 text-center">
+            <div className="bg-white rounded-3xl border border-line shadow-sm p-5 text-center">
               <p className="text-gray-500 text-xs mb-3">
                 Order ID · {String(order.orderId).slice(-8).toUpperCase()}
               </p>
               <Link
                 to="/login"
-                className="inline-flex w-full justify-center bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full text-sm font-semibold"
+                className="inline-flex w-full justify-center bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full text-sm font-semibold"
               >
                 Open Gigzi app / login
               </Link>
@@ -254,12 +254,12 @@ export default function TrackOrder() {
 function DetailRow({ icon: Icon, label, value }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="w-9 h-9 rounded-xl bg-[#F3F5FB] flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4 text-[#021d5c]" />
+      <div className="w-9 h-9 rounded-xl bg-surface flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-ink" />
       </div>
       <div className="min-w-0">
         <p className="text-[11px] text-gray-400 font-medium uppercase tracking-wide">{label}</p>
-        <p className="text-sm text-gray-900 font-medium mt-0.5 break-words">{value}</p>
+        <p className="text-sm text-ink font-medium mt-0.5 break-words">{value}</p>
       </div>
     </div>
   );

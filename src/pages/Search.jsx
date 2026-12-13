@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { getMethod } from '../utils/apiService';
+import { PhotoOrInitials } from '../components/ui/kit';
 import { useAuthStore } from '../store/authStore';
 import { enrichArtistsWithSlots } from '../utils/artistSlots';
 import PageLoader from '../components/PageLoader';
@@ -61,7 +62,6 @@ function getArtistPhoto(artist) {
     artist?.artistProfile?.profilePhoto ||
     artist?.profilePic ||
     artist?.profilePicture ||
-    artist?.adharfront ||
     artist?.photo ||
     null
   );
@@ -75,23 +75,7 @@ function getArtistRating(artist) {
 }
 
 function ArtistAvatar({ name, photo }) {
-  const [failed, setFailed] = useState(false);
-  if (photo && !failed) {
-    return (
-      <img
-        src={photo}
-        alt=""
-        className="w-full h-full object-cover"
-        onError={() => setFailed(true)}
-        loading="lazy"
-      />
-    );
-  }
-  return (
-    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#021d5c] to-[#4D55CC] text-white text-lg font-bold">
-      {(name || 'A').charAt(0).toUpperCase()}
-    </div>
-  );
+  return <PhotoOrInitials src={photo} name={name} size={160} className="w-full h-full" textClass="text-xl" />;
 }
 
 export default function Search() {
@@ -236,9 +220,9 @@ export default function Search() {
   const hasActiveFilters = Boolean(selectedCategory || selectedCity || searchQuery);
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB]">
+    <div className="min-h-screen bg-surface">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] text-white">
+      <section className="relative overflow-hidden bg-hero text-white">
         {activeCategoryImage ? (
           <div className="absolute inset-0 opacity-25">
             <img
@@ -246,7 +230,7 @@ export default function Search() {
               alt=""
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#021d5c]/90 via-[#06328c]/85 to-[#3d4db8]/80" />
+            <div className="absolute inset-0 bg-gradient-to-br from-brand-700/90 via-brand-700/85 to-brand-500/80" />
           </div>
         ) : null}
 
@@ -281,7 +265,7 @@ export default function Search() {
                 <SlidersHorizontal className="w-5 h-5" />
               </button>
               {showSortMenu ? (
-                <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-[#EEF0F6] py-2 z-30 text-left">
+                <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-line py-2 z-30 text-left">
                   {SORT_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
@@ -292,7 +276,7 @@ export default function Search() {
                       }}
                       className={`w-full px-4 py-2.5 text-sm text-left hover:bg-gray-50 ${
                         sortBy === opt.id
-                          ? 'text-[#021d5c] font-semibold'
+                          ? 'text-ink font-semibold'
                           : 'text-gray-700'
                       }`}
                     >
@@ -333,19 +317,19 @@ export default function Search() {
                 }}
                 className="w-full bg-white rounded-2xl px-4 py-3.5 flex items-center text-left shadow-xl"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#4D55CC]/10 flex items-center justify-center mr-3 shrink-0">
-                  <MapPin className="w-5 h-5 text-[#4D55CC]" />
+                <div className="w-10 h-10 rounded-xl bg-brand-600/10 flex items-center justify-center mr-3 shrink-0">
+                  <MapPin className="w-5 h-5 text-brand-600" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-gray-400 text-[11px] font-medium">Location</p>
-                  <p className="text-gray-900 font-bold text-sm truncate">
+                  <p className="text-ink font-bold text-sm truncate">
                     {selectedCity || 'All cities'}
                   </p>
                 </div>
-                <ChevronDown className="w-4 h-4 text-[#4D55CC] shrink-0" />
+                <ChevronDown className="w-4 h-4 text-brand-600 shrink-0" />
               </button>
               {showCityMenu ? (
-                <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-[#EEF0F6] py-2 z-30">
+                <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-line py-2 z-30">
                   <button
                     type="button"
                     onClick={() => {
@@ -353,7 +337,7 @@ export default function Search() {
                       setShowCityMenu(false);
                     }}
                     className={`w-full px-4 py-2.5 text-sm text-left hover:bg-gray-50 ${
-                      !selectedCity ? 'text-[#021d5c] font-semibold' : 'text-gray-700'
+                      !selectedCity ? 'text-ink font-semibold' : 'text-gray-700'
                     }`}
                   >
                     All cities
@@ -368,7 +352,7 @@ export default function Search() {
                       }}
                       className={`w-full px-4 py-2.5 text-sm text-left hover:bg-gray-50 ${
                         selectedCity === c
-                          ? 'text-[#021d5c] font-semibold'
+                          ? 'text-ink font-semibold'
                           : 'text-gray-700'
                       }`}
                     >
@@ -380,7 +364,7 @@ export default function Search() {
             </div>
 
             <div className="bg-white rounded-2xl px-4 py-3.5 flex items-center shadow-xl">
-              <div className="w-10 h-10 rounded-xl bg-[#021d5c] flex items-center justify-center mr-3 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center mr-3 shrink-0">
                 <SearchIcon className="w-5 h-5 text-white" />
               </div>
               <input
@@ -388,7 +372,7 @@ export default function Search() {
                 placeholder="Search by name or specialty…"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="flex-1 text-gray-900 outline-none bg-transparent placeholder:text-gray-400 text-sm sm:text-base"
+                className="flex-1 text-ink outline-none bg-transparent placeholder:text-gray-400 text-sm sm:text-base"
               />
               {searchInput ? (
                 <button
@@ -407,15 +391,15 @@ export default function Search() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-5 relative z-10 pb-16">
         {/* Category chips */}
-        <div className="bg-white rounded-2xl border border-[#EEF0F6] shadow-sm p-3 mb-6 overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-line shadow-sm p-3 mb-6 overflow-x-auto">
           <div className="flex gap-2 min-w-max">
             <button
               type="button"
               onClick={() => setSelectedCategory('')}
               className={`px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap ${
                 !selectedCategory
-                  ? 'bg-[#021d5c] text-white'
-                  : 'bg-[#F3F5FB] text-gray-700 hover:bg-gray-200'
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-surface text-gray-700 hover:bg-gray-200'
               }`}
             >
               All
@@ -427,8 +411,8 @@ export default function Search() {
                 onClick={() => setSelectedCategory(cat._id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap ${
                   selectedCategory === cat._id
-                    ? 'bg-[#021d5c] text-white'
-                    : 'bg-[#F3F5FB] text-gray-700 hover:bg-gray-200'
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-surface text-gray-700 hover:bg-gray-200'
                 }`}
               >
                 {cat.image ? (
@@ -448,7 +432,7 @@ export default function Search() {
         {hasActiveFilters ? (
           <div className="flex flex-wrap items-center gap-2 mb-5">
             {selectedCategory ? (
-              <span className="inline-flex items-center gap-1.5 bg-white border border-[#EEF0F6] rounded-full px-3 py-1.5 text-xs font-semibold text-[#021d5c]">
+              <span className="inline-flex items-center gap-1.5 bg-white border border-line rounded-full px-3 py-1.5 text-xs font-semibold text-ink">
                 {activeCategoryName}
                 <button type="button" onClick={() => setSelectedCategory('')} aria-label="Clear category">
                   <X className="w-3.5 h-3.5" />
@@ -456,7 +440,7 @@ export default function Search() {
               </span>
             ) : null}
             {selectedCity ? (
-              <span className="inline-flex items-center gap-1.5 bg-white border border-[#EEF0F6] rounded-full px-3 py-1.5 text-xs font-semibold text-[#021d5c]">
+              <span className="inline-flex items-center gap-1.5 bg-white border border-line rounded-full px-3 py-1.5 text-xs font-semibold text-ink">
                 <MapPin className="w-3 h-3" />
                 {selectedCity}
                 <button type="button" onClick={() => setSelectedCity('')} aria-label="Clear city">
@@ -465,7 +449,7 @@ export default function Search() {
               </span>
             ) : null}
             {searchQuery ? (
-              <span className="inline-flex items-center gap-1.5 bg-white border border-[#EEF0F6] rounded-full px-3 py-1.5 text-xs font-semibold text-[#021d5c]">
+              <span className="inline-flex items-center gap-1.5 bg-white border border-line rounded-full px-3 py-1.5 text-xs font-semibold text-ink">
                 “{searchQuery}”
                 <button type="button" onClick={() => setSearchInput('')} aria-label="Clear query">
                   <X className="w-3.5 h-3.5" />
@@ -475,7 +459,7 @@ export default function Search() {
             <button
               type="button"
               onClick={clearFilters}
-              className="text-xs font-semibold text-[#4D55CC] hover:underline ml-1"
+              className="text-xs font-semibold text-brand-600 hover:underline ml-1"
             >
               Clear all
             </button>
@@ -484,15 +468,15 @@ export default function Search() {
 
         {/* Results */}
         {loading ? (
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] shadow-sm">
+          <div className="bg-white rounded-3xl border border-line shadow-sm">
             <PageLoader label="Finding artists…" />
           </div>
         ) : filteredArtists.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-[#EEF0F6] p-12 text-center shadow-sm">
-            <div className="w-16 h-16 rounded-full bg-[#F3F5FB] flex items-center justify-center mx-auto mb-4">
+          <div className="bg-white rounded-3xl border border-line p-12 text-center shadow-sm">
+            <div className="w-16 h-16 rounded-full bg-surface flex items-center justify-center mx-auto mb-4">
               <SearchIcon className="w-8 h-8 text-gray-300" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No artists found</h3>
+            <h3 className="text-xl font-bold text-ink mb-2">No artists found</h3>
             <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto">
               Try another city, category, or clear filters to see more talent on Gigzi.
             </p>
@@ -500,7 +484,7 @@ export default function Search() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="bg-[#021d5c] text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:opacity-90"
+                className="bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:opacity-90"
               >
                 Clear filters
               </button>
@@ -536,9 +520,9 @@ export default function Search() {
                     const q = qs.toString();
                     navigate(`/artist/${id}${q ? `?${q}` : ''}`);
                   }}
-                  className="group flex items-center gap-3 bg-white rounded-2xl border border-[#EEF0F6] shadow-sm hover:shadow-md hover:border-[#c7d2fe] transition text-left w-full p-2.5 pr-3"
+                  className="group flex items-center gap-3 bg-white rounded-3xl border border-line shadow-card hover:shadow-lift hover:-translate-y-0.5 transition text-left w-full p-2.5 pr-3"
                 >
-                  <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-xl overflow-hidden bg-[#EEF0F6]">
+                  <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-2xl overflow-hidden bg-line">
                     <ArtistAvatar name={artist.name} photo={photo} />
                     {artist.isVerified ? (
                       <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-white flex items-center justify-center shadow">
@@ -549,13 +533,17 @@ export default function Search() {
 
                   <div className="flex-1 min-w-0 py-0.5">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-sm sm:text-[15px] text-gray-900 truncate">
-                        {artist.name}
+                      <h3 className="font-bold text-sm sm:text-[15px] text-ink truncate capitalize">
+                        {String(artist.name || 'Artist').toLowerCase()}
                       </h3>
-                      <div className="flex items-center shrink-0 text-xs font-bold text-gray-800">
-                        <Star className="w-3 h-3 text-amber-400 fill-amber-400 mr-0.5" />
-                        {rating != null ? rating.toFixed(1) : '—'}
-                      </div>
+                      {rating ? (
+                        <div className="flex items-center shrink-0 text-xs font-bold text-ink">
+                          <Star className="w-3 h-3 text-sun fill-sun mr-0.5" />
+                          {rating.toFixed(1)}
+                        </div>
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-accent-50 text-accent-600 px-2 py-0.5 text-[10px] font-bold">New</span>
+                      )}
                     </div>
 
                     {artist.city ? (
@@ -567,7 +555,7 @@ export default function Search() {
 
                     {specialties.length > 0 ? (
                       <p className="text-gray-400 text-[11px] mt-1 line-clamp-1">
-                        {specialties.slice(0, 2).join(' · ')}
+                        {specialties.filter((n) => String(n).toLowerCase() !== 'test').slice(0, 2).join(' · ')}
                       </p>
                     ) : null}
 
@@ -588,7 +576,7 @@ export default function Search() {
                     )}
                   </div>
 
-                  <span className="hidden sm:inline-flex shrink-0 bg-[#021d5c] text-white px-3 py-1.5 rounded-full text-[11px] font-bold group-hover:opacity-90">
+                  <span className="hidden sm:inline-flex shrink-0 bg-brand-600 text-white px-3 py-1.5 rounded-full text-[11px] font-bold group-hover:opacity-90">
                     View
                   </span>
                 </button>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { postMethod } from '../utils/apiService';
+import { resolveArtistHome } from '../utils/artistOnboarding';
 import { useAuthStore } from '../store/authStore';
 import { Phone, Lock, ArrowLeft, Brush } from 'lucide-react';
 import { jwtDecode } from 'jwt-decode';
@@ -50,14 +51,14 @@ export default function ArtistLogin() {
         setRole(decoded.role || userData?.role || 'artist');
         setUsername(userData?.name || decoded.name || '');
         setCity(userData?.city || decoded.city || '');
-        navigate('/artist/dashboard');
+        resolveArtistHome(token).then((path) => navigate(path, { replace: true }));
       } catch {
         setToken(token);
         setUser(userData);
         setUsername(userData?.name || '');
         setCity(userData?.city || '');
         setRole('artist');
-        navigate('/artist/dashboard');
+        resolveArtistHome(token).then((path) => navigate(path, { replace: true }));
       }
     } catch (error) {
       alert(error?.message || 'Something went wrong');
@@ -88,19 +89,19 @@ export default function ArtistLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-hero flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8">
-        <Link to="/preauth" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-6">
+        <Link to="/preauth" className="inline-flex items-center text-gray-600 hover:text-ink mb-6">
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back
         </Link>
 
         <div className="flex items-center mb-6">
-          <div className="w-12 h-12 bg-[#4D55CC] rounded-full flex items-center justify-center mr-3">
+          <div className="w-12 h-12 bg-brand-600 rounded-full flex items-center justify-center mr-3">
             <Brush className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-1">Artist Login</h1>
+            <h1 className="text-3xl font-bold text-ink mb-1">Artist Login</h1>
             <p className="text-gray-600 text-sm">Welcome back! Login with WhatsApp OTP</p>
           </div>
         </div>
@@ -111,7 +112,7 @@ export default function ArtistLogin() {
               <Phone className="w-4 h-4 mr-2" />
               Mobile Number
             </label>
-            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#4D55CC]">
+            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-brand-600">
               <span className="pl-4 text-gray-500">+91</span>
               <input
                 type="tel"
@@ -139,7 +140,7 @@ export default function ArtistLogin() {
                   className={`text-xs px-3 py-1 rounded-full ${
                     otpLoading || mobile.length !== 10
                       ? 'bg-gray-200 text-gray-500'
-                      : 'bg-[#4D55CC] text-white'
+                      : 'bg-brand-600 text-white'
                   }`}
                 >
                   {otpLoading ? 'Sending...' : 'Resend'}
@@ -151,7 +152,7 @@ export default function ArtistLogin() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 maxLength={6}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
           )}
@@ -160,7 +161,7 @@ export default function ArtistLogin() {
             <button
               onClick={sendOtp}
               disabled={otpLoading || mobile.length !== 10}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+              className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {otpLoading ? 'Sending OTP...' : 'Send WhatsApp OTP'}
             </button>
@@ -168,7 +169,7 @@ export default function ArtistLogin() {
             <button
               onClick={handleLogin}
               disabled={loading || otp.length !== 6}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+              className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {loading ? 'Logging in...' : 'Login'}
             </button>
@@ -177,13 +178,13 @@ export default function ArtistLogin() {
           <div className="text-center space-y-2">
             <div>
               <span className="text-gray-600">Don't have an account? </span>
-              <Link to="/artist/signup" className="text-[#4D55CC] font-semibold hover:underline">
+              <Link to="/artist/signup" className="text-brand-600 font-semibold hover:underline">
                 Sign Up as Artist
               </Link>
             </div>
             <div>
               <span className="text-gray-600">Book as a client? </span>
-              <Link to="/login" className="text-[#4D55CC] font-semibold hover:underline">
+              <Link to="/login" className="text-brand-600 font-semibold hover:underline">
                 User Login
               </Link>
             </div>

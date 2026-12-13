@@ -104,11 +104,14 @@ export default function ArtistPortfolio() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Portfolio</h1>
-        <p className="text-gray-600">Manage your portfolio items</p>
+    <div>
+    <header className="bg-hero text-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+        <h1 className="text-3xl font-extrabold mb-1">Portfolio</h1>
+        <p className="text-white/70">Photos and videos clients see on your profile</p>
       </div>
+    </header>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
       <input
         ref={fileInputRef}
@@ -120,7 +123,7 @@ export default function ArtistPortfolio() {
       <button
         onClick={handleAddItem}
         disabled={uploading}
-        className="mb-6 bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 flex items-center disabled:opacity-60"
+        className="mb-6 bg-gradient-to-r from-brand-600 to-brand-500 text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 flex items-center disabled:opacity-60"
       >
         {uploading ? (
           <Loader2 className="w-5 h-5 mr-2 animate-spin" />
@@ -139,7 +142,7 @@ export default function ArtistPortfolio() {
       ) : portfolio.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl">
           <Image className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No portfolio items</h3>
+          <h3 className="text-xl font-semibold text-ink mb-2">No portfolio items</h3>
           <p className="text-gray-500">Add items to showcase your work</p>
         </div>
       ) : (
@@ -168,7 +171,7 @@ export default function ArtistPortfolio() {
                 </div>
                 {(item.title || item.description) && (
                   <div className="p-4">
-                    {item.title && <p className="font-semibold text-gray-900 text-sm">{item.title}</p>}
+                    {item.title && <p className="font-semibold text-ink text-sm">{item.title}</p>}
                     {item.description && <p className="text-gray-600 text-sm">{item.description}</p>}
                   </div>
                 )}
@@ -177,6 +180,7 @@ export default function ArtistPortfolio() {
           })}
         </div>
       )}
+    </div>
     </div>
   );
 }

@@ -72,7 +72,7 @@ export default function Wishlist() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-20">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#4D55CC]" />
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600" />
         </div>
       </div>
     );
@@ -81,18 +81,18 @@ export default function Wishlist() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">My Wishlist</h1>
+        <h1 className="text-3xl font-bold text-ink mb-2">My Wishlist</h1>
         <p className="text-gray-600">Items you've saved for later</p>
       </div>
 
       {error ? (
         <div className="text-center py-20 bg-white rounded-2xl">
           <AlertCircle className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Couldn't load your wishlist</h3>
+          <h3 className="text-xl font-semibold text-ink mb-2">Couldn't load your wishlist</h3>
           <p className="text-gray-500 mb-4">{error}</p>
           <button
             onClick={fetchWishlist}
-            className="bg-[#4D55CC] text-white px-6 py-2 rounded-full font-semibold hover:opacity-90"
+            className="bg-brand-600 text-white px-6 py-2 rounded-full font-semibold hover:opacity-90"
           >
             Retry
           </button>
@@ -100,7 +100,7 @@ export default function Wishlist() {
       ) : wishlistItems.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl">
           <Heart className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">Your wishlist is empty</h3>
+          <h3 className="text-xl font-semibold text-ink mb-2">Your wishlist is empty</h3>
           <p className="text-gray-500">Add items to your wishlist to see them here</p>
         </div>
       ) : (
@@ -126,12 +126,12 @@ export default function Wishlist() {
                   </button>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-1">{product.name || 'Product'}</h3>
-                  <p className="text-lg font-bold text-gray-900">₹{product.price ?? 0}</p>
+                  <h3 className="font-semibold text-ink mb-1">{product.name || 'Product'}</h3>
+                  <p className="text-lg font-bold text-ink">₹{product.price ?? 0}</p>
                   <button
                     onClick={() => addToCart(product._id)}
                     disabled={!product.inStock || pendingId === product._id}
-                    className="w-full mt-3 bg-[#4D55CC] text-white py-2 rounded-full text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+                    className="w-full mt-3 bg-brand-600 text-white py-2 rounded-full text-sm font-semibold hover:opacity-90 disabled:opacity-50"
                   >
                     {product.inStock === false ? 'Out of stock' : 'Add to Cart'}
                   </button>

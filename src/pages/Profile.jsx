@@ -162,15 +162,15 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F8FC] flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#021d5c]" />
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-700" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] pb-10">
-      <div className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#3d4db8] pb-20">
+    <div className="min-h-screen bg-surface pb-10">
+      <div className="bg-hero pb-20">
         <div className="max-w-lg mx-auto px-5 pt-6">
           <Link
             to="/account"
@@ -184,17 +184,17 @@ export default function Profile() {
       </div>
 
       <div className="max-w-lg mx-auto px-5 -mt-12">
-        <div className="bg-white rounded-3xl pt-5 pb-6 px-5 text-center border border-[#EEF0F6] shadow-lg shadow-[#021d5c]/8">
+        <div className="bg-white rounded-3xl pt-5 pb-6 px-5 text-center border border-line shadow-lg shadow-brand-700/8">
           <div className="relative inline-block mb-3">
             {!imageError && profileImage ? (
               <img
                 src={profileImage}
                 alt=""
-                className="w-24 h-24 rounded-full object-cover bg-[#EEF0F6]"
+                className="w-24 h-24 rounded-full object-cover bg-line"
                 onError={() => setImageError(true)}
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-[#021d5c] flex items-center justify-center">
+              <div className="w-24 h-24 rounded-full bg-brand-600 flex items-center justify-center">
                 <span className="text-white text-3xl font-bold tracking-widest">
                   {getInitials(formData.name || username)}
                 </span>
@@ -204,13 +204,13 @@ export default function Profile() {
               type="button"
               onClick={handlePickPhoto}
               disabled={uploadingPhoto}
-              className="absolute bottom-0 right-0 bg-white rounded-full p-2 border border-[#EEF0F6] shadow-sm disabled:opacity-60"
+              className="absolute bottom-0 right-0 bg-white rounded-full p-2 border border-line shadow-sm disabled:opacity-60"
               aria-label="Update profile photo"
             >
               {uploadingPhoto ? (
-                <span className="block w-4 h-4 rounded-full border-2 border-[#021d5c]/30 border-t-[#021d5c] animate-spin" />
+                <span className="block w-4 h-4 rounded-full border-2 border-brand-700/30 border-t-brand-700 animate-spin" />
               ) : (
-                <Camera className="w-4 h-4 text-[#021d5c]" />
+                <Camera className="w-4 h-4 text-ink" />
               )}
             </button>
             <input
@@ -221,7 +221,7 @@ export default function Profile() {
               onChange={handlePhotoSelected}
             />
           </div>
-          <p className="text-gray-900 text-lg font-bold">
+          <p className="text-ink text-lg font-bold">
             {formData.name || username || 'Your profile'}
           </p>
           <p className="text-gray-400 text-xs mt-1">
@@ -236,27 +236,27 @@ export default function Profile() {
         </div>
 
         <div className="mt-6">
-          <p className="text-[#021d5c] text-sm font-bold mb-3 uppercase tracking-wide">
+          <p className="text-ink text-sm font-bold mb-3 uppercase tracking-wide">
             Personal details
           </p>
 
           <div className="mb-4">
             <label className="text-gray-500 text-xs font-semibold mb-2 ml-1 block">Name *</label>
-            <div className="bg-white rounded-2xl px-4 py-3.5 border border-[#EEF0F6] flex items-center">
+            <div className="bg-white rounded-2xl px-4 py-3.5 border border-line flex items-center">
               <User className="w-[18px] h-[18px] text-gray-400 shrink-0" />
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Enter your full name"
-                className="flex-1 ml-3 text-gray-900 outline-none bg-transparent"
+                className="flex-1 ml-3 text-ink outline-none bg-transparent"
               />
             </div>
           </div>
 
           <div className="mb-4">
             <label className="text-gray-500 text-xs font-semibold mb-2 ml-1 block">Mobile</label>
-            <div className="bg-[#F3F5FB] rounded-2xl px-4 py-3.5 border border-[#EEF0F6] flex items-center">
+            <div className="bg-surface rounded-2xl px-4 py-3.5 border border-line flex items-center">
               <MessageCircle className="w-[18px] h-[18px] text-[#128C7E] shrink-0" />
               <span className="flex-1 ml-3 text-gray-700">
                 {formData.mobile ? formatMobile(formData.mobile) : 'Not linked'}
@@ -272,41 +272,41 @@ export default function Profile() {
             <label className="text-gray-500 text-xs font-semibold mb-2 ml-1 block">
               Email (optional)
             </label>
-            <div className="bg-white rounded-2xl px-4 py-3.5 border border-[#EEF0F6] flex items-center">
+            <div className="bg-white rounded-2xl px-4 py-3.5 border border-line flex items-center">
               <Mail className="w-[18px] h-[18px] text-gray-400 shrink-0" />
               <input
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="Enter your email"
-                className="flex-1 ml-3 text-gray-900 outline-none bg-transparent"
+                className="flex-1 ml-3 text-ink outline-none bg-transparent"
               />
             </div>
           </div>
 
           <div className="mb-4">
             <label className="text-gray-500 text-xs font-semibold mb-2 ml-1 block">City</label>
-            <div className="bg-white rounded-2xl px-4 py-3.5 border border-[#EEF0F6] flex items-center">
+            <div className="bg-white rounded-2xl px-4 py-3.5 border border-line flex items-center">
               <MapPin className="w-[18px] h-[18px] text-gray-400 shrink-0" />
               <input
                 type="text"
                 value={formData.city}
                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                 placeholder="Enter your city"
-                className="flex-1 ml-3 text-gray-900 outline-none bg-transparent"
+                className="flex-1 ml-3 text-ink outline-none bg-transparent"
               />
             </div>
           </div>
 
           <div className="mb-6">
             <label className="text-gray-500 text-xs font-semibold mb-2 ml-1 block">Address</label>
-            <div className="bg-white rounded-2xl px-4 py-3.5 border border-[#EEF0F6] min-h-[100px]">
+            <div className="bg-white rounded-2xl px-4 py-3.5 border border-line min-h-[100px]">
               <textarea
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 placeholder="Enter street address"
                 rows={4}
-                className="w-full text-gray-900 outline-none bg-transparent resize-none"
+                className="w-full text-ink outline-none bg-transparent resize-none"
               />
             </div>
           </div>
@@ -314,7 +314,7 @@ export default function Profile() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full bg-gradient-to-r from-[#021d5c] via-[#06328c] to-[#3d4db8] text-white py-4 rounded-2xl font-bold hover:opacity-90 disabled:opacity-50"
+            className="w-full bg-hero text-white py-4 rounded-2xl font-bold hover:opacity-90 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save changes'}
           </button>

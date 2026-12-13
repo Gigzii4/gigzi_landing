@@ -100,14 +100,14 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-hero flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8">
-        <Link to="/preauth" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-6">
+        <Link to="/preauth" className="inline-flex items-center text-gray-600 hover:text-ink mb-6">
           <ArrowLeft className="w-5 h-5 mr-2" />
           Back
         </Link>
 
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Sign Up</h1>
+        <h1 className="text-3xl font-bold text-ink mb-2">Sign Up</h1>
         <p className="text-gray-600 mb-8">Create your account with WhatsApp OTP</p>
 
         <div className="space-y-5">
@@ -121,7 +121,7 @@ export default function Signup() {
               placeholder="Enter your full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
 
@@ -135,7 +135,7 @@ export default function Signup() {
               placeholder="Select your city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
 
@@ -144,7 +144,7 @@ export default function Signup() {
               <Phone className="w-4 h-4 mr-2" />
               Mobile Number
             </label>
-            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#4D55CC]">
+            <div className="flex items-center border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-brand-600">
               <span className="pl-4 text-gray-500">+91</span>
               <input
                 type="tel"
@@ -172,7 +172,7 @@ export default function Signup() {
                   className={`text-xs px-3 py-1 rounded-full ${
                     otpLoading || mobile.length !== 10
                       ? 'bg-gray-200 text-gray-500'
-                      : 'bg-[#4D55CC] text-white'
+                      : 'bg-brand-600 text-white'
                   }`}
                 >
                   {otpLoading ? 'Sending...' : 'Resend'}
@@ -184,7 +184,7 @@ export default function Signup() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 maxLength={6}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
           )}
@@ -193,7 +193,7 @@ export default function Signup() {
             <button
               onClick={sendOtp}
               disabled={otpLoading || mobile.length !== 10 || !name || !city}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+              className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {otpLoading ? 'Sending OTP...' : 'Send WhatsApp OTP'}
             </button>
@@ -201,7 +201,7 @@ export default function Signup() {
             <button
               onClick={handleSignup}
               disabled={loading || otp.length !== 6}
-              className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+              className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-3 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {loading ? 'Creating account...' : 'Sign Up'}
             </button>
@@ -210,13 +210,13 @@ export default function Signup() {
           <div className="text-center space-y-2">
             <div>
               <span className="text-gray-600">Already have an account? </span>
-              <Link to="/login" className="text-[#4D55CC] font-semibold hover:underline">
+              <Link to="/login" className="text-brand-600 font-semibold hover:underline">
                 Login
               </Link>
             </div>
             <div>
               <span className="text-gray-600">Are you an artist? </span>
-              <Link to="/artist/signup" className="text-[#4D55CC] font-semibold hover:underline">
+              <Link to="/artist/signup" className="text-brand-600 font-semibold hover:underline">
                 Artist Sign Up
               </Link>
             </div>

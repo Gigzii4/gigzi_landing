@@ -161,8 +161,8 @@ export default function Addresses() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-br from-[#021d5c] via-[#06328c] to-[#4D55CC] text-white pb-8">
+    <div className="min-h-screen bg-surface">
+      <div className="bg-hero text-white pb-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           <Link to="/account" className="inline-flex items-center text-white/80 hover:text-white mb-6">
             <ArrowLeft className="w-5 h-5 mr-2" />
@@ -176,13 +176,13 @@ export default function Addresses() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {loading ? (
           <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#4D55CC]"></div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
             <p className="text-gray-500 mt-4">Loading addresses...</p>
           </div>
         ) : addresses.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl">
             <MapPin className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No addresses saved</h3>
+            <h3 className="text-xl font-semibold text-ink mb-2">No addresses saved</h3>
             <p className="text-gray-500 mb-6">Add your first address to get started</p>
             <button
               onClick={() => {
@@ -190,7 +190,7 @@ export default function Addresses() {
                 setFormData({ type: 'Home', street: '', city: '', state: '', pincode: '' });
                 setShowModal(true);
               }}
-              className="bg-[#4D55CC] text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
+              className="bg-brand-600 text-white px-6 py-3 rounded-full font-semibold hover:opacity-90"
             >
               Add Address
             </button>
@@ -215,7 +215,7 @@ export default function Addresses() {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center mb-1">
-                          <h3 className="font-bold text-lg text-gray-900 mr-2">
+                          <h3 className="font-bold text-lg text-ink mr-2">
                             {address.type || 'Address'}
                           </h3>
                           {address.isDefault && (
@@ -233,7 +233,7 @@ export default function Addresses() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleEdit(address)}
-                        className="p-2 text-[#4D55CC] hover:bg-gray-100 rounded-lg"
+                        className="p-2 text-brand-600 hover:bg-gray-100 rounded-lg"
                       >
                         <Edit className="w-5 h-5" />
                       </button>
@@ -255,10 +255,10 @@ export default function Addresses() {
                 setFormData({ type: 'Home', street: '', city: '', state: '', pincode: '' });
                 setShowModal(true);
               }}
-              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-2xl p-6 flex items-center justify-center hover:border-[#4D55CC] transition-colors"
+              className="w-full bg-white border-2 border-dashed border-gray-300 rounded-2xl p-6 flex items-center justify-center hover:border-brand-600 transition-colors"
             >
-              <Plus className="w-5 h-5 text-[#4D55CC] mr-2" />
-              <span className="text-[#4D55CC] font-semibold">Add New Address</span>
+              <Plus className="w-5 h-5 text-brand-600 mr-2" />
+              <span className="text-brand-600 font-semibold">Add New Address</span>
             </button>
           </>
         )}
@@ -269,7 +269,7 @@ export default function Addresses() {
         <div className="fixed inset-0 bg-black/50 flex items-end z-50">
           <div className="bg-white rounded-t-3xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-ink">
                 {editingAddress ? 'Edit Address' : 'Add New Address'}
               </h2>
               <button
@@ -297,12 +297,12 @@ export default function Addresses() {
                         onClick={() => setFormData({ ...formData, type })}
                         className={`flex-1 py-3 rounded-xl border-2 flex flex-col items-center ${
                           formData.type === type
-                            ? 'border-[#4D55CC] bg-[#4D55CC]/10'
+                            ? 'border-brand-600 bg-brand-600/10'
                             : 'border-gray-200 bg-gray-50'
                         }`}
                       >
                         <Icon className="w-5 h-5 mb-1" style={{ color: formData.type === type ? color : '#6B7280' }} />
-                        <span className={`text-sm font-semibold ${formData.type === type ? 'text-[#4D55CC]' : 'text-gray-600'}`}>
+                        <span className={`text-sm font-semibold ${formData.type === type ? 'text-brand-600' : 'text-gray-600'}`}>
                           {type}
                         </span>
                       </button>
@@ -317,7 +317,7 @@ export default function Addresses() {
                   value={formData.street}
                   onChange={(e) => setFormData({ ...formData, street: e.target.value })}
                   placeholder="Enter your street address"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC] min-h-[100px]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600 min-h-[100px]"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export default function Addresses() {
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   placeholder="Enter your city"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
 
@@ -339,7 +339,7 @@ export default function Addresses() {
                   value={formData.state}
                   onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                   placeholder="Enter your state"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
 
@@ -351,14 +351,14 @@ export default function Addresses() {
                   onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
                   placeholder="Enter pincode"
                   maxLength={6}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4D55CC]"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
 
               <button
                 onClick={editingAddress ? handleUpdate : handleAdd}
                 disabled={saving}
-                className="w-full bg-gradient-to-r from-[#021d5c] to-[#4D55CC] text-white py-4 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
+                className="w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white py-4 rounded-full font-semibold hover:opacity-90 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : editingAddress ? 'Update Address' : 'Save Address'}
               </button>
